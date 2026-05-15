@@ -27,8 +27,16 @@ def def_prime_coloring
   have divMaxPowLessp : (Nat.divMaxPow n p) % p < p := by sorry
   exact ⟨(Nat.divMaxPow n p) % p, divMaxPowLessp⟩
 
+
 lemma lemma_coloring_property
 {p : ℕ+} (pIsPrime : Nat.Prime p) (n : ℕ+) :
 def_prime_coloring pIsPrime n =
   def_prime_coloring pIsPrime (Nat.divMaxPow n p) :=
 sorry
+
+theorem thm_finitistic_vdW (k r : ℕ+) :
+∃ (N : ℕ+), ∀ (coloring : ℕ+ → Fin r),
+∃ (a d : ℕ+),
+def_is_monochromatic (fun (i : Fin k) ↦
+  ⟨a + i * d, by aesop⟩) coloring :=
+by sorry
