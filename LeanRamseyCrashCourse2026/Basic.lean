@@ -22,16 +22,14 @@ sorry
 
 
 def def_prime_coloring
-{p : ℕ+} (pIsPrime : Nat.Prime p) : ℕ+ → Fin p := by
+{p : ℕ+} (_ : Nat.Prime p) : ℕ → Fin p := by
   intro n
-  have divMaxPowLessp : (Nat.divMaxPow n p) % p < p := by sorry
-  exact ⟨(Nat.divMaxPow n p) % p, divMaxPowLessp⟩
-
+  exact ⟨(Nat.divMaxPow n p) % p, by simp [Nat.mod_lt]⟩
 
 lemma lemma_coloring_property
 {p : ℕ+} (pIsPrime : Nat.Prime p) (n : ℕ+) :
-def_prime_coloring pIsPrime n =
-  def_prime_coloring pIsPrime (Nat.divMaxPow n p) :=
+  def_prime_coloring pIsPrime n =
+  def_prime_coloring pIsPrime (Nat.divMaxPow n p) := by
 sorry
 
 theorem thm_finitistic_vdW (k r : ℕ+) :
