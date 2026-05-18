@@ -1,13 +1,29 @@
 import LeanRamseyCrashCourse2026._01_defs
+/-- The infinitistic van der Waerden theorem -/
+theorem thm_inf_vdW
+(k r : ℕ+) :
+∀ (coloring : ℕ+ → Fin r), ∃ (a d : ℕ+),
+def_is_monochromatic (fun (i : Fin k) ↦
+  ⟨a + i * d, by aesop⟩) coloring :=
+by sorry
+-- call exists_mono_homothetic_copy
+
 
 /-- The finitistic van der Waerden theorem -/
-theorem thm_finitistic_vdW
+theorem thm_fin_vdW
 (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : ℕ+ → Fin r), ∃ (a d : ℕ+),
 def_is_monochromatic (fun (i : Fin k) ↦
   ⟨a + i * d, by aesop⟩) coloring :=
 by sorry
 
---TO DO: UNDERSTAND OUTPUT FROM HALES-JEWETT IN MATHLIB,
--- THEN WRITE PROOF IN OVERLEAF USING THAT NOTATION
+/-- The infinitistic van der Waerden theorem implies the finitistic version -/
+
+
+
+
+--prove by contraposition and compactness
+
+--TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
+-- WRITE PROOF IN OVERLEAF USING THAT NOTATION
 --TO DO: SCAFFOLD PROOF FROM HALES-JEWETT IN MATHLIB
