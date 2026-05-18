@@ -31,6 +31,45 @@ lemma lemma_coloring_property
   def_prime_coloring pIsPrime ⟨Nat.divMaxPow (n : ℕ) (p : ℕ), lemma_divMaxPow_pos pIsPrime⟩ := by
 sorry
 
+theorem thm_pr_implies_subsum_zero
+{n : ℕ+} (coeff : Fin n → ℤ)
+(h_PR : def_PR coeff) :
+(0 : ℤ) ∈ def_set_of_subsums coeff := by
+  by_contra negationOfGoal
+
+
+  have primeSource :
+  ∃ (p : ℕ+) (p_is_prime : Nat.Prime p), ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) :=
+    sorry
+  obtain ⟨p, p_is_prime, rest⟩ := primeSource
+  let fp := def_prime_coloring p_is_prime
+  have PR_implication :  ∃ (S : Fin n → ℤ)(proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff S := sorry
+  --PR implication :  ∃ monoC {Sn} st a1s1 + ... + ansn = 0 := sorry
+
+  --let m := min_i(ν_p(s_i))
+  --let (s_i)' := si/(p^m)
+
+  -- siPrimesArePositiveIntegers : s′1,..., s′n ∈ N := sorry
+  -- linearsumzero : a1s′1 +...+ ans′n = 0; := sorry
+  -- colormapping : ∃ c∈ {1,...,p − 1} ∀ i ∈ {1,..,n} ,fp(s′i) = c := sorry
+
+  --let I :=  {i ∈ {1,...,n} | νp(si) = m}
+  --let J := J = {i ∈ {1,..., n} | νp(si) < m}
+
+  -- I_not_empty : I ≠ ∅ := sorry
+  -- I_modular :   ∀ i ∈ I, s′i ≡ c(mod p) := sorry
+  -- J_modular :  := sorry ∀ j ∈ J, s′j ≡ 0 (mod p) := sorry
+
+  -- have results_for_linear : a1s′1 +...+ ans′n = 0 → a1s′1 +...+ ans′n ≡ 0 modulo p := sorry
+
+  -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= sorry
+  -- have result2_from_I_J : ∑ ai ≡ 0 (mod p) := sorry
+
+  -- have finale : stuff := sorry
+
+  sorry
+
+
 -- If 0 is a subsum of the coefficients, then E is PR
 theorem thm_subsum_zero_implies_pr
 {n : ℕ+} (coeff : Fin n → ℤ)
