@@ -49,6 +49,9 @@ lemma lemma_subsum_zero_implies_one_positive
     push_neg at h_contra
     sorry
 
+    -- Scaffolding suggests: try linear arithmatic module to try and force this into two inequality cases, where if it is all equal to zero, then all terms are equal to zero, which contras hypothesis
+    -- Otherwise, if its all less than zero, sum of all negatives + zeros is negative. Total sum is said to be zero. Difference is a contradiction if no positives exist by linarith.
+
 /-- Positive linear combination -/
 lemma lemma_positive_linear_combo
 {n : ℕ+} (coeff : Fin n → ℤ) (I : Finset (Fin (n : ℕ)))
