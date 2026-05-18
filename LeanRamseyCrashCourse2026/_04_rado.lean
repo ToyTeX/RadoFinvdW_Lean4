@@ -40,15 +40,14 @@ sorry
 -- TODO: SCAFFOLD THIS
 
 
-/-- Lemmas saying that for a sequence summing to 0, if not all are 0, one must
-be positive. I added the
-h_not_all_zero hypothesis to reflect how we went about it in class. -/
 lemma lemma_subsum_zero_implies_one_positive
-{n : ℕ+} (coeff : Fin n → ℤ) (I : Finset (Fin (n : ℕ)))
-(h_nonempty : I.Nonempty) (h_sum : ∑ i ∈ I, coeff i = 0)
-(h_not_all_zero : ∃ i ∈ I, coeff i ≠ 0) :
-∃ i ∈ I, coeff i > 0 := by
-sorry
+  {n : ℕ+} (finite_seq_coeff : ( (Fin n) → ℤ) )
+  (h_sum : ∑ i : Fin (n : ℕ), finite_seq_coeff i = 0)
+  (h_not_all_zero : ∃ i : Fin (n : ℕ), finite_seq_coeff i ≠ 0) :
+  (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0):= by
+    by_contra h_contra
+    push_neg at h_contra
+    sorry
 
 /-- Positive linear combination -/
 lemma lemma_positive_linear_combo
