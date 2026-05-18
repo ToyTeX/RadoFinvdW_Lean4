@@ -80,7 +80,7 @@ end finitistic_vdw_from_hales_jewett
 
 
 section brauers_theorem
-/-- Brauer's Theorem: Base case for 1 color -/
+-- Base case for 1 color
 lemma lemma_brauer_base (k s : ℕ+) :
   ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin 1),
     ∃ (a d : ℕ+) (color : Fin 1),
@@ -88,7 +88,7 @@ lemma lemma_brauer_base (k s : ℕ+) :
       ∀ (j : Fin k), coloring ⟨a + j * d, by sorry⟩ = color := by
 sorry
 
-/-- Brauer's Theorem: Inductive step -/
+-- Inductive step
 lemma lemma_brauer_step (k s r : ℕ+)
   (IH : ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r),
     ∃ (a d : ℕ+) (color : Fin r),
@@ -99,7 +99,7 @@ lemma lemma_brauer_step (k s r : ℕ+)
     sorry := by
 sorry
 
-/-- Brauer's Theorem (Main Statement) -/
+-- Brauer's Theorem (Main Statement)
 theorem thm_brauer (k s r : ℕ+) :
   ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r),
     ∃ (a d : ℕ+) (color : Fin r),
@@ -107,8 +107,7 @@ theorem thm_brauer (k s r : ℕ+) :
       ∀ (j : Fin k), coloring ⟨a + j * d, by sorry⟩ = color := by
 sorry
 -- theorem thm_brauer
--- TO DO: FORMULATE (USE VDW AS MODEL)
--- TO DO: SCAFFOLD INDUCTION ARGUMENT TO PROVE FROM thm_finitistic_vdW
+-- Bunch of typecasting issues above
 
 end brauers_theorem
 
@@ -124,7 +123,7 @@ def def_PR
 (xIsMonochromatic : def_is_monochromatic x coloring),
 solves_linear_eqn coeff (NtoI x)
 
--- Apparently I gotta actually prove this which is as easy as this
+-- This needs to be proven
 lemma lemma_divMaxPow_pos {p : ℕ+} {n : ℕ+} (pIsPrime : Nat.Prime (p : ℕ)) :
   Nat.divMaxPow (n : ℕ) (p : ℕ) > 0 := by
 sorry
@@ -154,15 +153,11 @@ lemma lemma_positive_linear_combo
 ∃ (lambda_seq : Fin (n : ℕ) → ℕ), -(coeff i) * m = ∑ j ∈ I, (lambda_seq j : ℤ) * coeff j := by
 sorry
 
-/-- Theorem 10: If 0 is a subsum of the coefficients, then E is PR -/
+-- If 0 is a subsum of the coefficients, then E is PR
 theorem thm_subsum_zero_implies_pr
 {n : ℕ+} (coeff : Fin (n : ℕ) → ℤ)
 (h_zero_subsum : (0 : ℤ) ∈ def_set_of_subsums coeff) :
 def_PR coeff := by
 sorry
-
--- theorem thm_pr_implies_subsum_zero
---TO DO: FORMULATE
---TO DO: SCAFFOLD
 
 end rados_theorem
