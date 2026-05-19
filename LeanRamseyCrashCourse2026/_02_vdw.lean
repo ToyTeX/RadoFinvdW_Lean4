@@ -12,6 +12,7 @@ obtain ⟨d, hdpos, a, c, hmono⟩ :=
     Combinatorics.exists_mono_homothetic_copy
       (Finset.range k)
       coloring
+simp_all only [gt_iff_lt, Finset.mem_range, smul_eq_mul]
 sorry
 -- call exists_mono_homothetic_copy
 
@@ -31,7 +32,9 @@ by
   have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
   (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ)),
   def_is_monochromatic (fun (j : Fin k) ↦ ⟨a + j * d, h_ad j⟩) (chooser N)) := by sorry
-  have g : ∀ (N : ℕ+), ∃ gn : ℕ → Fin r, ∀ (i : Fin N), gn i = (chooser N) i := by sorry
+  have g : ∀ (N : ℕ+), ∃ gn : ℕ → Fin r, ∀ (i : Fin N), gn i = (chooser N) i := by
+    intro N
+    sorry
   sorry
 
 
