@@ -16,7 +16,16 @@ theorem thm_fin_vdW
   (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ)),
 def_is_monochromatic (fun (j : Fin k) ↦
   ⟨a + j * d, h_ad j⟩) coloring :=
-by sorry
+by
+  by_contra h
+  push Not at h
+  have inf_vdW := thm_inf_vdW k r
+  let chooser := fun N ↦ Classical.choose (h N)
+  have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
+  (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ)),
+  def_is_monochromatic (fun (j : Fin k) ↦ ⟨a + j * d, h_ad j⟩) (chooser N)) := by sorry
+  have g : ∀ (N : ℕ+), ∃ gn : ℕ → Fin r, ∀ (i : Fin N), gn i = (chooser N) i := sorry
+  sorry
 
 /-- The infinitistic van der Waerden theorem implies the finitistic versionc prove by contraposition and compactness -/
 
