@@ -61,42 +61,94 @@ lemma lemma_coloring_property
   have remove_redundant_div := cancel_division max_p_divided
   simp [remove_redundant_div]
 
+
+lemma div_n_by_pow_p {p k n : ℕ} (hk : k ≤ padicValNat p n) : p^k ∣ n := sorry
+
+def NtoI' --TODO: Make more specific
+{n : ℕ+} (x : Fin (n : ℕ) → ℕ) : Fin (n : ℕ) → ℤ :=
+  fun i ↦ ((x i : ℕ) : ℤ)
+
+def solves_linear_eqn_modular
+{n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ ) (p:ℕ) :=
+  ∑ (i : Fin n), ((coeff i) * (x i)) ≡ 0 [ZMOD p]
+
+def solves_linear_eqn_modular_sum_equivelence
+{n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ)  (p:ℕ) (c:ℕ) :=
+0 ≡ ∑ (i : Fin n), ((coeff i) * (x i)) [ZMOD p] ∧
+∑ (i : Fin n), ((coeff i) * (x i)) ≡ c * ∑ (i : Fin n), (coeff i) [ZMOD p]
+
+ def modular_sum_final_result
+ {n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p:ℕ ):=
+ ∑ (i : Fin n), (coeff i) ≡  0[ZMOD p]
+
+
 theorem thm_pr_implies_subsum_zero
 {n : ℕ+} (coeff : Fin n → ℤ)
 (h_PR : def_PR coeff) :
 (0 : ℤ) ∈ def_set_of_subsums coeff := by
   by_contra negationOfGoal
 
-
   have primeSource :
   ∃ (p : ℕ+) (p_is_prime : Nat.Prime p), ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) :=
     sorry
+
   obtain ⟨p, p_is_prime, rest⟩ := primeSource
+
   let fp := def_prime_coloring p_is_prime
-  have PR_implication :  ∃ (S : Fin n → ℤ)(proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff S := sorry
+  have PR_implication :  ∃ (S : Fin n → ℕ+) (proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff (NtoI S) := sorry
+
+  obtain ⟨S ,proofmono, linear_proof⟩  := PR_implication
   --PR implication :  ∃ monoC {Sn} st a1s1 + ... + ansn = 0 := sorry
 
+  have existsMin : ∃ (m : ℕ+), (∃ (i : Fin n), padicValNat p (S i) = m) ∧ (∀ (i : Fin n), padicValNat p (S i) ≥ m) := sorry
+  -- Proof: define m to be the minimum of padicValNat p (S i).
+  obtain ⟨m, padic, padicinequality⟩ :=  existsMin
+
+  --let m := Finset.inf hI (fun i => ν p (s i))
   --let m := min_i(ν_p(s_i))
-  --let (s_i)' := si/(p^m)
+ --def padicValNat(p n : ℕ) :
+  have Function_of_S'_i : ∃ (S' : Fin n → ℕ+), ∀ (i : Fin n), (S i) = (S' i) * (p : ℕ)^(m : ℕ) := sorry
+  -- USE div_n_by_pow_p
+
+  obtain ⟨S' , formula⟩ := Function_of_S'_i
 
   -- siPrimesArePositiveIntegers : s′1,..., s′n ∈ N := sorry
   -- linearsumzero : a1s′1 +...+ ans′n = 0; := sorry
-  -- colormapping : ∃ c∈ {1,...,p − 1} ∀ i ∈ {1,..,n} ,fp(s′i) = c := sorry
+  have first_claim_second_claim: ∃ (S' : Fin n → ℕ) , (solves_linear_eqn coeff (NtoI' S')) := sorry
+
+-- colormapping : ∃ c∈ {1,...,p − 1} ∀ i ∈ {1,..,n} ,fp(s′i) = c := sorry
+  have third_claim: ∃c : ℕ , c ∈ Finset.Icc (1:ℕ) (p-1) ∧ ∀ i :Fin n , fp (S' i) = c := sorry
+  obtain ⟨c , c_prop⟩ := third_claim
+--have colormapping
+
+--let J := J = {i ∈ {1,..., n} | vp(si) < m}
+  let J := {i : Fin n |  padicValNat p (S i) < m }
 
   --let I :=  {i ∈ {1,...,n} | νp(si) = m}
-  --let J := J = {i ∈ {1,..., n} | νp(si) < m}
+  let I := {i : Fin n | padicValNat p (S i) = m}
+
+
+
+  have  I_not_empty :  I.Nonempty  := sorry
+  have  I_modular :  ∀ i ∈ I, S' i ≡ c[MOD p] := sorry
+  have  J_modular :  ∀ j ∈ J, S' j ≡ 0 [MOD p] := sorry
 
   -- I_not_empty : I ≠ ∅ := sorry
   -- I_modular :   ∀ i ∈ I, s′i ≡ c(mod p) := sorry
   -- J_modular :  := sorry ∀ j ∈ J, s′j ≡ 0 (mod p) := sorry
 
-  -- have results_for_linear : a1s′1 +...+ ans′n = 0 → a1s′1 +...+ ans′n ≡ 0 modulo p := sorry
+  -- have results_for_linear : a1s′1 +...+ ans′n ≡ 0 modulo p := sorry
+  have results_from_linear : solves_linear_eqn_modular coeff (NtoI S') (p) := sorry
 
   -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= sorry
+  have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := sorry
+
   -- have result2_from_I_J : ∑ ai ≡ 0 (mod p) := sorry
+  have result2_from_I_J :   (modular_sum_final_result coeff (NtoI S')) p   := sorry
 
-  -- have finale : stuff := sorry
-
+  -- have finale : stuff :=
+  --HAVE P DIVED THE SUB SUM
+  --HAVE P DOES NOT DIVIED THE SUBSUM
   sorry
 
 
