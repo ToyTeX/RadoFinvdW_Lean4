@@ -38,25 +38,87 @@ lemma lemma_brauer_base (k s : ℕ+) :
       · aesop
 
 /-- Inductive step for brauer -/
+
 lemma lemma_brauer_step (k s r : ℕ+)
   (IH : ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r),
     ∃ (a d : ℕ+)
-      (h_sd : ↑s * ↑d < ↑N)
-      (h_ad : ∀ (j : Fin k), ↑a + ↑j * ↑d < (N : ℕ))
+      (h_sd : s * d  < N)
+      (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ))
       (color : Fin r),
       coloring ⟨s * d, h_sd⟩ = color ∧
       ∀ (j : Fin k), coloring ⟨a + j * d, h_ad j⟩ = color) :
   ∃ (N_next : ℕ+), ∀ (coloring : Fin N_next → Fin (r + 1)),
-    -- Now just prove for r + 1
-    sorry := by
-sorry
+    ∃ (a d : ℕ+)
+      (h_sd : s * d  < N_next)
+      (h_ad : ∀ (j : Fin k), a + ↑j * d < (N_next : ℕ))
+      (color : Fin (r + 1)),
+      coloring ⟨s * d, h_sd⟩ = color ∧
+      ∀ (j : Fin k), coloring ⟨a + j * d, h_ad j⟩ = color := by
+
+        obtain ⟨B, hB⟩ := IH
+        set k_vdw : ℕ+ := ⟨k.val * B.val + 1, by aesop⟩
+
+        have vdW_app := thm_fin_vdW k_vdw (r + 1)
+        obtain ⟨N_next, h_N_next⟩ := vdW_app
+        use N_next
+
+        intro coloring
+        have vdW_mono := h_N_next coloring
+        obtain ⟨c, d_prime, h_mono_AP⟩ := vdW_mono
+
+        unfold def_is_monochromatic at h_mono_AP
+        obtain ⟨color_AP, h_color_AP⟩ := h_mono_AP
+
+        have case_split : (∃ (i : Fin B), coloring ⟨c + s * (i.val + 1) * d_prime.val, by sorry⟩ = color_AP) ∨ (∀ (i : Fin B.val), coloring ⟨c.val + s.val * (i.val + 1) * d_prime.val, by sorry⟩ ≠ color_AP) := by sorry
+
+        rcases case_split with ⟨i, hi⟩ | h_case2
+        · set a := c
+          set d : ℕ+ := ⟨(i.val + 1) * d_prime.val, by aesop⟩
+          use a
+          use d
+
+          have h_sd : s * d < N_next := by sorry
+          use h_sd
+
+          have h_ad : ∀ (j : Fin k), a + ↑j * d < (N_next : ℕ) := by sorry
+          use h_ad
+
+          use color_AP
+          constructor
+          · exact hi
+          · intro j
+            have h_ap_idx := h_color_AP ⟨j.val * (i.val + 1), by sorry⟩
+            exact h_ap_idx
+
+        · set new_coloring : Fin B → Fin r := sorry
+          have IH_app := hB new_coloring
+          obtain ⟨a_IH, d_IH, h_sd_IH, h_ad_IH, color_IH, h_color_sd, h_color_ad⟩ := IH_app
+
+          set a : ℕ+ := ⟨c.val + a_IH.val * s.val * d_prime.val, by sorry⟩
+          set d : ℕ+ := ⟨d_IH.val * s.val * d_prime.val, by sorry⟩
+
+          use a
+          use d
+
+          have h_sd : s * d < N_next := by sorry
+          use h_sd
+
+          have h_ad : ∀ (j : Fin k), a + ↑j * d < (N_next : ℕ) := by sorry
+          use h_ad
+
+          set final_color : Fin (r + 1) := sorry
+          use final_color
+
+          constructor
+          · sorry
+          · sorry
 
 -- Brauer's Theorem (Main Statement)
 theorem thm_brauer (k s r : ℕ+) :
   ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r),
     ∃ (a d : ℕ+)
-      (h_sd : ↑s * ↑d < ↑N)
-      (h_ad : ∀ (j : Fin k), ↑a + ↑j * ↑d < (N : ℕ))
+      (h_sd : s * d  < N)
+      (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ))
       (color : Fin r),
       coloring ⟨s * d, h_sd⟩ = color ∧
       ∀ (j : Fin k), coloring ⟨a + j * d, h_ad j⟩ = color := by
