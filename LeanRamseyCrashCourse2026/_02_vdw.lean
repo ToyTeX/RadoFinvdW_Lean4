@@ -12,9 +12,10 @@ by sorry
 /-- The finitistic van der Waerden theorem -/
 theorem thm_fin_vdW
 (k r : ℕ+) :
-∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r), ∃ (a d : ℕ+),
-def_is_monochromatic (fun (i : Fin k) ↦
-  ⟨a + i * d, by aesop⟩) coloring :=
+∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r), ∃ (a d : ℕ+)
+  (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ)),
+def_is_monochromatic (fun (j : Fin k) ↦
+  ⟨a + j * d, h_ad j⟩) coloring :=
 by sorry
 
 /-- The infinitistic van der Waerden theorem implies the finitistic versionc prove by contraposition and compactness -/
