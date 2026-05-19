@@ -1,11 +1,18 @@
 import LeanRamseyCrashCourse2026._01_defs
+import Mathlib.Combinatorics.HalesJewett
 /-- The infinitistic van der Waerden theorem -/
 theorem thm_inf_vdW
-(k r : ℕ+) :
-∀ (coloring : ℕ+ → Fin r), ∃ (a d : ℕ+),
+(k r : ℕ) :
+∀ (coloring : ℕ → Fin r), ∃ (a d : ℕ+),
 def_is_monochromatic (fun (i : Fin k) ↦
-  ⟨a + i * d, by aesop⟩) coloring :=
-by sorry
+ (a + i * d : ℕ)) coloring :=
+by
+intro coloring
+obtain ⟨d, hdpos, a, c, hmono⟩ :=
+    Combinatorics.exists_mono_homothetic_copy
+      (Finset.range k)
+      coloring
+sorry
 -- call exists_mono_homothetic_copy
 
 
@@ -24,10 +31,12 @@ by
   have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
   (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ)),
   def_is_monochromatic (fun (j : Fin k) ↦ ⟨a + j * d, h_ad j⟩) (chooser N)) := by sorry
-  have g : ∀ (N : ℕ+), ∃ gn : ℕ → Fin r, ∀ (i : Fin N), gn i = (chooser N) i := sorry
+  have g : ∀ (N : ℕ+), ∃ gn : ℕ → Fin r, ∀ (i : Fin N), gn i = (chooser N) i := by sorry
   sorry
 
-/-- The infinitistic van der Waerden theorem implies the finitistic versionc prove by contraposition and compactness -/
+
+/- The infinitistic van der Waerden theorem implies the finitistic versionc prove by
+contraposition and compactness -/
 
 --TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
 -- WRITE PROOF IN OVERLEAF USING THAT NOTATION
