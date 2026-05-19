@@ -38,7 +38,7 @@ lemma lemma_brauer_base (k s : ℕ+) :
       · aesop
 
 /-- Inductive step for brauer -/
-
+/-
 lemma lemma_brauer_step (k s r : ℕ+)
   (IH : ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r),
     ∃ (a d : ℕ+)
@@ -112,7 +112,7 @@ lemma lemma_brauer_step (k s r : ℕ+)
           constructor
           · sorry
           · sorry
-
+-/
 -- Brauer's Theorem (Main Statement)
 theorem thm_brauer (k s r : ℕ+) :
   ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r),
