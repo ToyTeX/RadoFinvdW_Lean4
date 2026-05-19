@@ -9,11 +9,17 @@ def def_PR
 (xIsMonochromatic : def_is_monochromatic x coloring),
 solves_linear_eqn coeff (NtoI x)
 
--- This needs to be proven, it just says that dividing by max pow keeps it positive
-lemma lemma_divMaxPow_pos {p : ℕ+} {n : ℕ+} (pIsPrime : Nat.Prime (p : ℕ)) :
-  Nat.divMaxPow (n : ℕ) (p : ℕ) > 0 := by sorry
--- TODO: PROVE THIS
-
+/--
+  Assume by contradiction that p ≤ 0, since p ≤ 0 ∧ p ∈ ℕ → p = 0.
+  By Nat.not_dvd_divMaxPow, p ∤ Nat.divMaxPow n p → p ∤ 0 → p ≠ 0.
+  Contradiction.
+--/
+lemma lemma_cpos {n p : ℕ+} (pIsPrime : Nat.Prime (p : ℕ)) :
+  Nat.divMaxPow (n : ℕ) (p : ℕ) > 0 := by
+    by_contra h
+    simp_all only [gt_iff_lt, not_lt, nonpos_iff_eq_zero]
+    have not_div_p := Nat.not_dvd_divMaxPow (pIsPrime.one_lt) (n.ne_zero)
+    simp_all only [dvd_zero, not_true_eq_false]
 
 /-- Given a prime `p`, returns a coloring of the positive integers
 `ℕ → Fin p` that is used in the proof of Rado's theorem -/
@@ -23,13 +29,37 @@ def def_prime_coloring
   exact ⟨(Nat.divMaxPow n p) % p, by simp [Nat.mod_lt]⟩
 
 
+/-- Second half of prime coloring theorem, if p^k has already been divided out, it
+    cannot be divided again.
+
+
+--/
+lemma lemma_divMaxPow_n_if_not_div (n p : ℕ) :
+  ¬(p ∣ n) → (Nat.divMaxPow n p = n) := by
+  intro hpn
+  unfold Nat.divMaxPow Nat.maxPowDvdDiv
+  simp only [ne_eq]
+  split
+  next h =>
+    unfold Nat.maxPowDvdDiv.go
+    rw [Nat.dvd_iff_mod_eq_zero] at hpn
+    simp_all only [↓reduceDIte]
+  next h => simp_all only [not_and, Decidable.not_not]
+
 /-- An important property of the prime coloring: the positive integers
 `n` and `n / p^k` have the same color -/
 lemma lemma_coloring_property
-{p : ℕ+} (pIsPrime : Nat.Prime (p : ℕ)) (n : ℕ+) :
+{p : ℕ+} (pIsPrime : Nat.Prime p) (n : ℕ+):
   def_prime_coloring pIsPrime n =
-  def_prime_coloring pIsPrime ⟨Nat.divMaxPow (n : ℕ) (p : ℕ), lemma_divMaxPow_pos pIsPrime⟩ := by
-sorry
+  def_prime_coloring pIsPrime ⟨Nat.divMaxPow (n : ℕ) (p : ℕ), lemma_cpos pIsPrime⟩
+:= by
+  unfold def_prime_coloring
+  simp only [PNat.mk_coe, Fin.mk.injEq]
+  congr 1
+  have max_p_divided := Nat.not_dvd_divMaxPow (pIsPrime.one_lt) (n.ne_zero)
+  have cancel_division := lemma_divMaxPow_n_if_not_div (Nat.divMaxPow n p) p
+  have remove_redundant_div := cancel_division max_p_divided
+  simp [remove_redundant_div]
 
 theorem thm_pr_implies_subsum_zero
 {n : ℕ+} (coeff : Fin n → ℤ)

@@ -4,6 +4,7 @@ import Mathlib.Data.Nat.MaxPowDiv
 import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Subsingleton
+import Mathlib.Tactic
 
 /-
 *CONVENTIONS*
