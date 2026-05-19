@@ -19,11 +19,11 @@ by sorry
 
 /-- The infinitistic van der Waerden theorem implies the finitistic version -/
 
-
-
-
 --prove by contraposition and compactness
 
 --TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
 -- WRITE PROOF IN OVERLEAF USING THAT NOTATION
 --TO DO: SCAFFOLD PROOF FROM HALES-JEWETT IN MATHLIB
+
+example (a : ℕ) : ℕ := by
+  exact a
