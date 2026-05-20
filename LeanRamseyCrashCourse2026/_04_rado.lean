@@ -167,13 +167,8 @@ theorem thm_pr_implies_subsum_zero
   sorry
 
 
--- If 0 is a subsum of the coefficients, then E is PR
-theorem thm_subsum_zero_implies_pr
-{n : ℕ+} (coeff : Fin n → ℤ)
-(h_zero_subsum : (0 : ℤ) ∈ def_set_of_subsums coeff) :
-def_PR coeff := by
-sorry
--- TODO: SCAFFOLD THIS
+
+
 
 lemma lemma_sum_apply_split (len : ℕ) (f : ℕ → ℕ) (left : Finset <| Fin len)
   (right : Finset <| Fin len) (hp : Disjoint left right) :
@@ -290,9 +285,11 @@ def_PR coeff := by
 
   have after_results : ∀  (c d :  ℤ)  , ∑(i : I), ( c + d * t i ) * (coeff i) + ∑ (j : J), d * s * (coeff j) = 0 := sorry
 
-  obtain tmax := max_value t
+  have emax : ∃(i:I) , ∀ (j:I), t j ≤ t i  := sorry
 
-  let k := 1 + Finset.max' (Set.Finite.toFinset (Finite.Set.finite_range t))
+  obtain ⟨i,hi⟩ :=  emax
+
+  let k := 1 + t i
 
 
 
