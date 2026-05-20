@@ -14,7 +14,7 @@ obtain ⟨d, hdpos, a, c, hmono⟩ :=
       coloring
 simp_all only [gt_iff_lt, Finset.mem_range, smul_eq_mul]
 use ⟨a + 1, Nat.succ_pos a⟩
-use ⟨d + 1, Nat.succ_pos d⟩ 
+use ⟨d + 1, Nat.succ_pos d⟩
 simp_all only [PNat.mk_coe]
 sorry
 -- call exists_mono_homothetic_copy
@@ -47,10 +47,18 @@ contraposition and compactness -/
 -- WRITE PROOF IN OVERLEAF USING THAT NOTATION
 --TO DO: SCAFFOLD PROOF FROM HALES-JEWETT IN MATHLIB
 
-/-- Finitistic VDW but with updated color function-/
+/-- Finitistic VDW but with updated color function -/
 theorem thm_fin_vdW_v2 (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}),
   ∃ (a d : ℕ+)
     (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
   def_is_monochromatic (fun (j : Fin k) ↦
-    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by sorry
+    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
+  by_contra h
+  push Not at h
+  let chooser := fun N ↦ Classical.choose (h N)
+  have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
+  (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
+  def_is_monochromatic (fun (j : Fin k) ↦
+    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by sorry
+  sorry
