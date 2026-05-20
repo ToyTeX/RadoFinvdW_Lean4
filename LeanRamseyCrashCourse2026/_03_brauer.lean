@@ -218,7 +218,7 @@ lemma lemma_brauer_step (k s r : ℕ+)
         ⟨⟨(color_IH : ℕ) + 1, by positivity⟩, h_le⟩
 
     use final_color
-
+    --These 2 cases below were helped by AI, because the all night grind couldn't beat them
     constructor
     · ext
       apply Subtype.ext
