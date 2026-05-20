@@ -46,15 +46,17 @@ def def_set_of_subsums
 { x : ℤ | ∃ (I : Finset (Fin n)), I.Nonempty ∧ (x = ∑ i ∈ I, (coeff i)) }
 
 -------------------------------------------------------------------------
+-- PUT COMMENTS ABOVE BUT STILL TRASH ORGANIZATION
+
+-- Set.finite_univ establishes that the universal set of a finite set (Finset (Fin n)) is automatically seen as finite because Fin n is finite
+
+-- Our set is a subset of the image of all finsets under the sum of coefficients function
+
 -- Actual proof that our set of subsums is a subset of the image under f
 
 -- You are automatically a member of an image if you are member of domain
 
 -- A subset of a finite image is finite. We prove that the image of finite set is finite (in parantheses). Then h_sub proves our set is a subset of this finite set of images, and a subset of a finite set is finite
-
--- Set.finite_univ establishes that the universal set of a finite set (Finset (Fin n)) is automatically seen as finite because Fin n is finite
-
--- Our set is a subset of the image of all finsets under the sum of coefficients function
 
 -- Put maybe too many comments to explain what is going on, someone can delete if it's too jarring!!!!!
 
