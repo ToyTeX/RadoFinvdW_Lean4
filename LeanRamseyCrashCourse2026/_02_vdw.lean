@@ -13,6 +13,9 @@ obtain ⟨d, hdpos, a, c, hmono⟩ :=
       (Finset.range k)
       coloring
 simp_all only [gt_iff_lt, Finset.mem_range, smul_eq_mul]
+use ⟨a + 1, Nat.succ_pos a⟩
+use ⟨d + 1, Nat.succ_pos d⟩ 
+simp_all only [PNat.mk_coe]
 sorry
 -- call exists_mono_homothetic_copy
 
