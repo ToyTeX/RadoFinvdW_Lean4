@@ -94,7 +94,7 @@ theorem thm_pr_implies_subsum_zero
 
   have primeSource :
   ∃ (p : ℕ+) (p_is_prime : Nat.Prime p), ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := by
-    have set_of_subsums := (subsums_finite coeff).toFinset
+    have set_of_subsums := (def_set_of_subsums_finite coeff).toFinset
     have max_of_subsums := set_of_subsums.sup Int.natAbs
     obtain ⟨p, hp_ge, hp_prime⟩ := Nat.exists_infinite_primes ((max_of_subsums : ℕ) + 1)
     have p_pos : 0 < p := hp_prime.pos

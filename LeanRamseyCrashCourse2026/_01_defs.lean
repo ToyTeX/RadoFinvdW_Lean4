@@ -77,12 +77,6 @@ theorem def_set_of_subsums_finite {n : ℕ+} (coeff : Fin n → ℤ) :
   exact Set.Finite.subset (Set.Finite.image f h_all_finsets) h_sub
   ------------------------------------------------------------------------
 
-
-
--- 2. Define the Finset version using the finiteness proof
-def def_finset_of_subsums {n : ℕ+} (coeff : Fin n → ℤ) : Finset ℤ :=
-  (def_set_of_subsums_finite coeff).toFinset
-
 /-- There exists a subset of coefficients with
 indeces in I that sum to 0 -/
 def has_zero_subsum
