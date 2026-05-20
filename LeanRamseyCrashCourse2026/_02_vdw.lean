@@ -19,6 +19,7 @@ simp_all only [PNat.mk_coe]
 sorry
 -- call exists_mono_homothetic_copy
 
+--doesn't hacve updated color function, should work on v2 instead
 /-- The finitistic van der Waerden theorem -/
 theorem thm_fin_vdW
 (k r : ℕ+) :
@@ -61,4 +62,11 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
   (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
   def_is_monochromatic (fun (j : Fin k) ↦
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by sorry
+  have g : ∀ (N : ℕ+), ∃ gn : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
+  gn i = (chooser N) i := by
+    intro N
+    sorry
+  simp_all only [not_exists, Subtype.forall, chooser]
+  have inf_vdW := thm_inf_vdW k r
+  
   sorry
