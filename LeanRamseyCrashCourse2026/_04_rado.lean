@@ -61,7 +61,8 @@ lemma lemma_coloring_property
 
 
 lemma div_n_by_pow_p {p k n : ℕ} (hk : k ≤ padicValNat p n) : p^k ∣ n := by
-  have h1 : p^k ∣ p^(padicValNat p n) := by exact?
+  exact dvd_trans (pow_dvd_pow p hk) pow_padicValNat_dvd
+
 
 def NtoI' --TODO: Make more specific
 {n : ℕ+} (x : Fin (n : ℕ) → ℕ) : Fin (n : ℕ) → ℤ :=
@@ -76,10 +77,14 @@ def solves_linear_eqn_modular_sum_equivelence
 0 ≡ ∑ (i : Fin n), ((coeff i) * (x i)) [ZMOD p] ∧
 ∑ (i : Fin n), ((coeff i) * (x i)) ≡ c * ∑ (i : Fin n), (coeff i) [ZMOD p]
 
- def modular_sum_final_result
- {n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p:ℕ ):=
+def modular_sum_final_result
+ {n : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ):=
  ∑ (i : Fin n), (coeff i) ≡  0[ZMOD p]
 
+lemma subsums_finite {n : ℕ+} (coeff : Fin n → ℤ) : (def_set_of_subsums coeff).Finite := by
+  apply Set.Finite.subset (Set.finite_range (fun I : Finset (Fin n) => ∑ i ∈ I, coeff i))
+  rintro x ⟨I, _, rfl⟩
+  exact ⟨I, rfl⟩
 
 theorem thm_pr_implies_subsum_zero
 {n : ℕ+} (coeff : Fin n → ℤ)
@@ -88,13 +93,24 @@ theorem thm_pr_implies_subsum_zero
   by_contra negationOfGoal
 
   have primeSource :
-  ∃ (p : ℕ+) (p_is_prime : Nat.Prime p), ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) :=
+  ∃ (p : ℕ+) (p_is_prime : Nat.Prime p), ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := by
+    have set_of_subsums := (subsums_finite coeff).toFinset
+    have max_of_subsums := set_of_subsums.sup Int.natAbs
+    obtain ⟨p, hp_ge, hp_prime⟩ := Nat.exists_infinite_primes ((max_of_subsums : ℕ) + 1)
+    have p_pos : 0 < p := hp_prime.pos
+    use ⟨p, p_pos⟩
+    use hp_prime
+
+    intro a h_a_is_subsum
+
 
 
   obtain ⟨p, p_is_prime, rest⟩ := primeSource
 
   let fp := def_prime_coloring p_is_prime
-  have PR_implication :  ∃ (S : Fin n → ℕ+) (proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff (NtoI S) := sorry
+  have PR_implication :
+  ∃ (S : Fin n → ℕ+)
+  (proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff (NtoI S) := sorry
 
   obtain ⟨S ,proofmono, linear_proof⟩  := PR_implication
   --PR implication :  ∃ monoC {Sn} st a1s1 + ... + ansn = 0 := sorry
