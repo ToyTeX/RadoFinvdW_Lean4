@@ -25,36 +25,16 @@ apply hmono
 -- i is less then k by def of fin
 exact i.is_lt
 
-/-- doesn't have updated color function, should work on v2 instead
-The finitistic van der Waerden theorem -/
-theorem thm_fin_vdW
-(k r : ℕ+) :
-∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r), ∃ (a d : ℕ+)
-  (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ)),
-def_is_monochromatic (fun (j : Fin k) ↦
-  ⟨a + j * d, h_ad j⟩) coloring :=
-by
-  by_contra h
-  push Not at h
-  have inf_vdW := thm_inf_vdW k r
-  let chooser := fun N ↦ Classical.choose (h N)
-  have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
-  (h_ad : ∀ (j : Fin k), a + ↑j * d < (N : ℕ)),
-  def_is_monochromatic (fun (j : Fin k) ↦ ⟨a + j * d, h_ad j⟩) (chooser N)) := by sorry
-  have g : ∀ (N : ℕ+), ∃ gn : ℕ → Fin r, ∀ (i : Fin N), gn i = (chooser N) i := by
-    intro N
-    sorry
-  sorry
 
 
-/- The infinitistic van der Waerden theorem implies the finitistic versionc prove by
-contrdiction and compactness -/
 
+/- The infinitistic van der Waerden theorem implies the finitistic version.  We  prove this by
+contrdiction and a compactness argument using the language of filters -/
 --TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
 ----NEXT STEP: Apply compactness to say that the image of cofinal F under gchooser has cluster pt!
 
 
-/-- Finitistic VDW but with updated color function -/
+/-- Finitistic VDW  with updated color function -/
 theorem thm_fin_vdW_v2 (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}),
   ∃ (a d : ℕ+)
@@ -79,11 +59,11 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
   have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
       intro i
       sorry
-
-    --simp_all only [not_exists, Subtype.forall, chooser]
-  --have inf_vdW := thm_inf_vdW k r
+  simp_all only [not_exists, Subtype.forall, chooser]
+  have inf_vdW := thm_inf_vdW k r
   sorry
 
+--/Lemma for convergence that will be used in proof of Finitistic VDW -/
 lemma lemma_convergence_in_seq_space {r : ℕ+} (g : ℕ → (ℕ → Fin r)) {x : ℕ → Fin r} (map : MapClusterPt x (Filter.atTop : Filter ℕ ) g) :
  ∀ M : ℕ , ∃ N : ℕ, ∀ m ≤ M, x m = g N  m  := by
   sorry
