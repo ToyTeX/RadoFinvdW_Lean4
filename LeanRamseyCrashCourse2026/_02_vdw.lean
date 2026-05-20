@@ -43,7 +43,7 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
   by_contra h
   push Not at h
-  have inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ → Fin r), ∀ (a d : ℕ+),
+  have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ → Fin r), ∀ (a d : ℕ+),
    ∀ (i : Fin r), ∃  (j : Fin k), coloring (a + j * d) ≠ i := by
     sorry
   let chooser := fun N ↦ Classical.choose (h N)
@@ -54,12 +54,18 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
   have g : ∀ (N : ℕ+), ∃ gn : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
   gn i = (chooser N) i := by
     intro N
-    sorry
+    simp_all only [ne_eq, not_exists, Subtype.forall, chooser]
+    obtain ⟨w, h_1⟩ := neg_inf_vdW
+    obtain ⟨w_1, h_1⟩ := h_1
+    obtain ⟨w_2, h_1⟩ := h_1
+    apply Exists.intro
+    · intro a b
+      rfl
   let gchooser := fun N ↦  Classical.choose (g N)
   have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
       intro i
       sorry
-  simp_all only [not_exists, Subtype.forall, chooser]
+
   have inf_vdW := thm_inf_vdW k r
   sorry
 
