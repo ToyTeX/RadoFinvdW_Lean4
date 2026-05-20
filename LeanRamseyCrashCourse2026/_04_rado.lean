@@ -252,3 +252,48 @@ lemma lemma_positive_linear_combo
 (h_sum : ∑ i ∈ I, coeff i = 0) (m : ℤ) (i : Fin (n : ℕ)) (hi : i ∈ I) :
 ∃ (lambda_seq : Fin (n : ℕ) → ℕ), -(coeff i) * m = ∑ j ∈ I, (lambda_seq j : ℤ) * coeff j := by
 sorry
+
+
+lemma max_value
+{α : Type} (f : α → ℤ) {I : Set α} (hI : I.Finite) :
+∃ (x : α), x ∈ I ∧ (∀ (x' : α), x' ∈ I → f (x') ≤ f x) := sorry
+
+-- If 0 is a subsum of the coefficients, then E is PR
+theorem thm_subsum_zero_implies_pr
+{n : ℕ+} (coeff : Fin n → ℤ)
+(h_zero_subsum : (0 : ℤ) ∈ def_set_of_subsums coeff) :
+def_PR coeff := by
+  unfold def_PR
+  intro r coloring
+
+
+  --unfold def_set_of_subsums at h_zero_subsum
+
+  obtain ⟨I,I_none_empty,I_subsum⟩ :=  h_zero_subsum
+
+  have assumption_from_Th19 : ∃ (i' : I), (coeff i'≥ 1)  := by sorry
+
+  obtain ⟨i'⟩ := assumption_from_Th19
+  let  s := coeff i'
+
+  let J := { i : Fin n | i ∉ I}
+
+  let aJ := ∑ (j : J), (coeff j)
+
+  have assumption_from_Th20 : ∃ (t : Fin n → ℕ) ,(-s * aJ = ∑ (i ∈ I), (t i) *(coeff i)) := sorry
+
+  obtain ⟨t,ht⟩ := assumption_from_Th20
+
+  have results_from_Th20 : ∃   (j :J), ∑(i : I),  t i * (coeff i) +∑ (j : J), s * (coeff j) = -s* aJ + s*aJ  := sorry
+
+  obtain ⟨j,hj⟩ := results_from_Th20
+
+  have after_results : ∀  (c d :  ℤ)  , ∑(i : I), ( c + d * t i ) * (coeff i) + ∑ (j : J), d * s * (coeff j) = 0 := sorry
+
+  obtain tmax := max_value t
+
+  let k := 1 + Finset.max' (Set.Finite.toFinset (Finite.Set.finite_range t))
+
+
+
+  sorry
