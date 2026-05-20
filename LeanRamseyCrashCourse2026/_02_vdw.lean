@@ -63,6 +63,9 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
   by_contra h
   push Not at h
+  have inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ → Fin r), ∀ (a d : ℕ+),
+   ∀ (i : Fin r), ∃  (j : Fin k), coloring (a + j * d) ≠ i := by
+    sorry
   let chooser := fun N ↦ Classical.choose (h N)
   have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
   (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
@@ -72,7 +75,15 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
   gn i = (chooser N) i := by
     intro N
     sorry
-  simp_all only [not_exists, Subtype.forall, chooser]
-  have inf_vdW := thm_inf_vdW k r
+  let gchooser := fun N ↦  Classical.choose (g N)
+  have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
+      intro i
+      sorry
+  -- NEXT STEP: Apply compactness to say that the image of cofinal F under gchooser has cluster pt!
+    --simp_all only [not_exists, Subtype.forall, chooser]
+  --have inf_vdW := thm_inf_vdW k r
+  sorry
 
+lemma lemma_convergence_in_seq_space {r : ℕ+} (g : ℕ → (ℕ → Fin r)) {x : ℕ → Fin r} (map : MapClusterPt x (Filter.atTop : Filter ℕ ) g) :
+ ∀ M : ℕ , ∃ N : ℕ, ∀ m ≤ M, x m = g N  m  := by
   sorry
