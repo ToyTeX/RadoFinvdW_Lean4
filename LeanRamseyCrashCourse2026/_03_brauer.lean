@@ -307,7 +307,7 @@ theorem thm_brauer (k s r : ℕ+) :
       (color : {m : ℕ+ // m ≤ r}),
       coloring ⟨s * d, h_sd⟩ = color ∧
       ∀ (j : Fin k), coloring ⟨⟨a + (j : ℕ) * d, by positivity⟩, h_ad j⟩ = color := by
-  refine PNat.recOn r ?base ?step
-    · exact lemma_brauer_base k s
-    · intro r_n IH
-      exact lemma_brauer_step k s r_n IH
+
+  induction' r using PNat.recOn with r IH
+  · exact lemma_brauer_base k s
+  · exact lemma_brauer_step k s r IH
