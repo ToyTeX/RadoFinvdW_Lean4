@@ -19,7 +19,6 @@ simp_all only [PNat.mk_coe]
 sorry
 -- call exists_mono_homothetic_copy
 
-
 /-- The finitistic van der Waerden theorem -/
 theorem thm_fin_vdW
 (k r : ℕ+) :
@@ -47,5 +46,11 @@ contraposition and compactness -/
 --TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
 -- WRITE PROOF IN OVERLEAF USING THAT NOTATION
 --TO DO: SCAFFOLD PROOF FROM HALES-JEWETT IN MATHLIB
-example (a : ℕ) : ℕ := by
-  exact a
+
+/-- Finitistic VDW but with updated color function-/
+theorem thm_fin_vdW_v2 (k r : ℕ+) :
+∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}),
+  ∃ (a d : ℕ+)
+    (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
+  def_is_monochromatic (fun (j : Fin k) ↦
+    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by sorry
