@@ -31,8 +31,6 @@ def def_prime_coloring
 
 /-- Second half of prime coloring theorem, if p^k has already been divided out, it
     cannot be divided again.
-
-
 --/
 lemma lemma_divMaxPow_n_if_not_div (n p : ℕ) :
   ¬(p ∣ n) → (Nat.divMaxPow n p = n) := by
@@ -160,6 +158,16 @@ def_PR coeff := by
 sorry
 -- TODO: SCAFFOLD THIS
 
+lemma lemma_sum_apply_split (len : ℕ) (f : ℕ → ℕ) (left : Finset <| Fin len)
+  (right : Finset <| Fin len) (hp : Disjoint left right) :
+  (∑ (i ∈ left ∪ right), f i) = (∑ (i ∈ left), f i + ∑ (i ∈ right), f i)
+:= by
+  simp_all only [Finset.sum_union]
+
+-- Fintype.sum_empty // sum of emtpy set is 0
+-- Finset.sum_union // paritioning the set into two pieces
+--
+
 
 lemma lemma_subsum_zero_implies_one_positive
   {n : ℕ+} (finite_seq_coeff : ( (Fin n) → ℤ) )
@@ -167,20 +175,53 @@ lemma lemma_subsum_zero_implies_one_positive
   (h_not_all_zero : ∃ i : Fin (n : ℕ), finite_seq_coeff i ≠ 0) :
   (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0):= by
     by_contra h_contra
-    push_neg at h_contra
-    obtain ⟨i, hi_ne⟩ := h_not_all_zero
-    have hi_nonpos : finite_seq_coeff i ≤ 0 := by
-      exact h_contra i
+    push Not at h_contra
+
+    let all_outputs := (Finset.univ : (Finset $ Fin n)).image finite_seq_coeff
+    let eq_zero := (all_outputs.filter <| fun x ↦ x = 0)
+    let lt_zero := (all_outputs.filter <| fun x ↦ x < 0)
+    let gt_zero := (all_outputs.filter <| fun x ↦ x > 0)
+
+    have sum_all_eq_0: ∑ i, finite_seq_coeff i = 0 → (∑ (k ∈ lt_zero), k + ∑ (k ∈ eq_zero), k + ∑ (k ∈ gt_zero), k) = 0 := by
+      unfold eq_zero lt_zero gt_zero all_outputs
+      sorry
+    sorry
+
+-- lemma lemma_subsum_zero_implies_one_positive
+--   {n : ℕ+} (finite_seq_coeff : ( (Fin n) → ℤ) )
+--   (h_sum : ∑ i : Fin (n : ℕ), finite_seq_coeff i = 0)
+--   (h_not_all_zero : ∃ i : Fin (n : ℕ), finite_seq_coeff i ≠ 0) :
+--   (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0):= by
+--     by_contra h_contra
+--     push Not at h_contra
+
+--     have all_outputs := (Finset.univ : (Finset $ Fin n)).image finite_seq_coeff
+--     let eq_zero := (all_outputs.filter <| fun x ↦ x = 0)
+--     let lt_zero := (all_outputs.filter <| fun x ↦ x < 0)
+--     let gt_zero := (all_outputs.filter <| fun x ↦ x < 0)
+
+--     have sum_all_eq_0: ∑ (k ∈ all_outputs), k = 0 := by
+--       simp_all only [ne_eq]
 
 
-    rcases lt_or_eq_of_le hi_nonpos with hi_neg | hi_zero
-    · -- case 1: negative
-        -- hi_neg : finite_seq_coeff i < 0
 
-        sorry
-    · -- case 2: zero
-        -- hi_zero : finite_seq_coeff i = 0
-      exact hi_ne hi_zero
+--     rcases lt_or_eq_of_le (h_contra i) with hi_neg | hi_zero
+--     ·
+--       -- Construct a finset with finite_seq_coeff applied
+
+
+
+--       calc
+--         ∑ (k ∈ all_outputs), k = 0 := by
+--           sorry
+--         ∑ (i ∈ all_outputs) = ∑ (i ∈ eq_zero ⋃ kt_zero) := by
+--           sorry
+--         ∑ (i ∈ eq_zero ⋃ kt_zero) = (∑ (i ∈ left), i + ∑ (i ∈ right), i) := by
+--           sorry
+--         _ := sorry
+--       sorry
+
+--     · simp_all only [ne_eq, not_true_eq_false]
 
     /- Scaffolding suggests: try linear arithmatic module to try and force this into two inequality
     cases, where if it is all equal to zero, then all terms are equal to zero, which contras
