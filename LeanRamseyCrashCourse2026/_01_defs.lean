@@ -6,7 +6,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic.Subsingleton
 import Mathlib.Tactic
-import Mathlib.order.disjoint
+import Mathlib.order.Disjoint
 
 /-
 *CONVENTIONS*
