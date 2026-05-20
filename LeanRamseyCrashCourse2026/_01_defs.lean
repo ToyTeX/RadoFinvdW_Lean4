@@ -6,7 +6,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic.Subsingleton
 import Mathlib.Tactic
-import Mathlib.order.Disjoint
+import Mathlib.Order.Disjoint
 
 /-
 *CONVENTIONS*
@@ -44,6 +44,42 @@ def solves_linear_eqn
 def def_set_of_subsums
 {n : ℕ+} (coeff : Fin n → ℤ) : Set ℤ :=
 { x : ℤ | ∃ (I : Finset (Fin n)), I.Nonempty ∧ (x = ∑ i ∈ I, (coeff i)) }
+
+-------------------------------------------------------------------------
+-- Actual proof that our set of subsums is a subset of the image under f
+
+-- You are automatically a member of an image if you are member of domain
+
+-- A subset of a finite image is finite. We prove that the image of finite set is finite (in parantheses). Then h_sub proves our set is a subset of this finite set of images, and a subset of a finite set is finite
+
+-- Set.finite_univ establishes that the universal set of a finite set (Finset (Fin n)) is automatically seen as finite because Fin n is finite
+
+-- Our set is a subset of the image of all finsets under the sum of coefficients function
+
+-- Put maybe too many comments to explain what is going on, someone can delete if it's too jarring!!!!!
+
+/-- theorem proving that subsums are a Finset in lean -/
+theorem def_set_of_subsums_finite {n : ℕ+} (coeff : Fin n → ℤ) :
+    (def_set_of_subsums coeff).Finite := by
+
+  have h_all_finsets : (Set.univ : Set (Finset (Fin n))).Finite := Set.finite_univ
+
+  let f := fun (I : Finset (Fin n)) => ∑ i ∈ I, coeff i
+
+  have h_sub : def_set_of_subsums coeff ⊆ f '' Set.univ := by
+    intro x hx
+    rcases hx with ⟨I, _, rfl⟩
+
+    exact Set.mem_image_of_mem f (Set.mem_univ I)
+
+  exact Set.Finite.subset (Set.Finite.image f h_all_finsets) h_sub
+  ------------------------------------------------------------------------
+
+
+
+-- 2. Define the Finset version using the finiteness proof
+def def_finset_of_subsums {n : ℕ+} (coeff : Fin n → ℤ) : Finset ℤ :=
+  (def_set_of_subsums_finite coeff).toFinset
 
 /-- There exists a subset of coefficients with
 indeces in I that sum to 0 -/

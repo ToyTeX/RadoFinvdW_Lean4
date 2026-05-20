@@ -60,7 +60,8 @@ lemma lemma_coloring_property
   simp [remove_redundant_div]
 
 
-lemma div_n_by_pow_p {p k n : ℕ} (hk : k ≤ padicValNat p n) : p^k ∣ n := sorry
+lemma div_n_by_pow_p {p k n : ℕ} (hk : k ≤ padicValNat p n) : p^k ∣ n := by
+  have h1 : p^k ∣ p^(padicValNat p n) := by exact?
 
 def NtoI' --TODO: Make more specific
 {n : ℕ+} (x : Fin (n : ℕ) → ℕ) : Fin (n : ℕ) → ℤ :=
@@ -88,7 +89,7 @@ theorem thm_pr_implies_subsum_zero
 
   have primeSource :
   ∃ (p : ℕ+) (p_is_prime : Nat.Prime p), ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) :=
-    sorry
+
 
   obtain ⟨p, p_is_prime, rest⟩ := primeSource
 
