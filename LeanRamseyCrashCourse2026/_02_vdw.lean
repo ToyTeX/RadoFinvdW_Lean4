@@ -25,7 +25,7 @@ apply hmono
 -- i is less then k by def of fin
 exact i.is_lt
 
-/-- doesn't hacve updated color function, should work on v2 instead
+/-- doesn't have updated color function, should work on v2 instead
 The finitistic van der Waerden theorem -/
 theorem thm_fin_vdW
 (k r : ℕ+) :
@@ -48,11 +48,11 @@ by
 
 
 /- The infinitistic van der Waerden theorem implies the finitistic versionc prove by
-contraposition and compactness -/
+contrdiction and compactness -/
 
 --TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
--- WRITE PROOF IN OVERLEAF USING THAT NOTATION
---TO DO: SCAFFOLD PROOF FROM HALES-JEWETT IN MATHLIB
+----NEXT STEP: Apply compactness to say that the image of cofinal F under gchooser has cluster pt!
+
 
 /-- Finitistic VDW but with updated color function -/
 theorem thm_fin_vdW_v2 (k r : ℕ+) :
@@ -79,7 +79,7 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
   have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
       intro i
       sorry
-  -- NEXT STEP: Apply compactness to say that the image of cofinal F under gchooser has cluster pt!
+
     --simp_all only [not_exists, Subtype.forall, chooser]
   --have inf_vdW := thm_inf_vdW k r
   sorry
