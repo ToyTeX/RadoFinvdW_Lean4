@@ -220,8 +220,82 @@ lemma lemma_brauer_step (k s r : ℕ+)
     use final_color
 
     constructor
-    · sorry
-    · sorry
+    · ext
+      apply Subtype.ext
+      change (coloring ⟨s * d, h_sd⟩ : ℕ) = (final_color : ℕ)
+
+      let n_sd : {n : ℕ+ // n ≤ B} := ⟨s * d_IH, h_sd_IH⟩
+      have h_craw_pos : 0 < (s : ℕ) * (n_sd : ℕ) * (D : ℕ) := by positivity
+
+      let c_raw := (coloring ⟨⟨(s : ℕ) * (n_sd : ℕ) * (D : ℕ), h_craw_pos⟩, get_vdw_bound n_sd⟩ : ℕ)
+
+      have h_align : (coloring ⟨s * d, h_sd⟩ : ℕ) = c_raw := by
+        congr
+        apply Subtype.ext
+        dsimp [d]
+        change (s : ℕ) * ((d_IH : ℕ) * (s : ℕ) * (D : ℕ)) = (s : ℕ) * ((s : ℕ) * (d_IH : ℕ)) * (D : ℕ)
+        ring
+
+      have h_neq : c_raw ≠ (color_AP : ℕ) := by
+        intro contra
+        apply h_case2 n_sd
+        ext
+        apply Subtype.ext
+        exact contra
+
+      have h_squish : (color_IH : ℕ) = if c_raw < (color_AP : ℕ) then c_raw else c_raw - 1 := by
+        rw [← h_color_sd]
+        dsimp [new_coloring]
+        split_ifs <;> aesop
+
+      have h_final : (final_color : ℕ) = if (color_IH : ℕ) < (color_AP : ℕ) then (color_IH : ℕ) else (color_IH : ℕ) + 1 := by
+        dsimp [final_color]
+        split_ifs <;> rfl
+
+      have hcraw_gt_zero : 0 < c_raw := (coloring ⟨⟨(s : ℕ) * (n_sd : ℕ) * (D : ℕ), h_craw_pos⟩, get_vdw_bound n_sd⟩).val.property
+      have hAP_gt_zero : 0 < (color_AP : ℕ) := color_AP.val.property
+
+      rw [h_align, h_final]
+      split_ifs at h_squish ⊢ <;> omega
+
+    · intro j
+      ext
+      apply Subtype.ext
+      change (coloring ⟨⟨(a : ℕ) + (j : ℕ) * (d : ℕ), by positivity⟩, h_ad j⟩ : ℕ) = (final_color : ℕ)
+
+      have h_nad_pos : 0 < (a_IH : ℕ) + (j : ℕ) * (d_IH : ℕ) := by positivity
+      let n_ad : {n : ℕ+ // n ≤ B} := ⟨⟨(a_IH : ℕ) + (j : ℕ) * (d_IH : ℕ), h_nad_pos⟩, h_ad_IH j⟩
+
+      have h_craw_pos : 0 < (s : ℕ) * (n_ad : ℕ) * (D : ℕ) := by positivity
+      let c_raw := (coloring ⟨⟨(s : ℕ) * (n_ad : ℕ) * (D : ℕ), h_craw_pos⟩, get_vdw_bound n_ad⟩ : ℕ)
+
+      have h_align : (coloring ⟨⟨(a : ℕ) + (j : ℕ) * (d : ℕ), by positivity⟩, h_ad j⟩ : ℕ) = c_raw := by
+        congr
+        dsimp [a, d]
+        change (a_IH : ℕ) * (s : ℕ) * (D : ℕ) + (j : ℕ) * ((d_IH : ℕ) * (s : ℕ) * (D : ℕ)) = (s : ℕ) * ((a_IH : ℕ) + (j : ℕ) * (d_IH : ℕ)) * (D : ℕ)
+        ring
+
+      have h_neq : c_raw ≠ (color_AP : ℕ) := by
+        intro contra
+        apply h_case2 n_ad
+        ext
+        apply Subtype.ext
+        exact contra
+
+      have h_squish : (color_IH : ℕ) = if c_raw < (color_AP : ℕ) then c_raw else c_raw - 1 := by
+        rw [← h_color_ad j]
+        dsimp [new_coloring, c_raw, n_ad]
+        split_ifs <;> rfl
+
+      have h_final : (final_color : ℕ) = if (color_IH : ℕ) < (color_AP : ℕ) then (color_IH : ℕ) else (color_IH : ℕ) + 1 := by
+        dsimp [final_color]
+        split_ifs <;> rfl
+
+      have hcraw_gt_zero : 0 < c_raw := (coloring ⟨⟨(s : ℕ) * (n_ad : ℕ) * (D : ℕ), h_craw_pos⟩, get_vdw_bound n_ad⟩).val.property
+      have hAP_gt_zero : 0 < (color_AP : ℕ) := color_AP.val.property
+
+      rw [h_align, h_final, h_squish]
+      split_ifs <;> omega
 
 
 -- Brauer's Theorem (Main Statement)
