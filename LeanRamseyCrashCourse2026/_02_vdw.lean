@@ -7,20 +7,26 @@ theorem thm_inf_vdW
 def_is_monochromatic (fun (i : Fin k) ↦
  (a + i * d : ℕ)) coloring :=
 by
-intro coloring
+intro coloring --coloring function
+--obtain from mathlib vdw
 obtain ⟨d, hdpos, a, c, hmono⟩ :=
-    Combinatorics.exists_mono_homothetic_copy
-      (Finset.range k)
-      coloring
-simp_all only [gt_iff_lt, Finset.mem_range, smul_eq_mul]
-use ⟨a + 1, Nat.succ_pos a⟩
-use ⟨d + 1, Nat.succ_pos d⟩
-simp_all only [PNat.mk_coe]
-sorry
--- call exists_mono_homothetic_copy
+  Combinatorics.exists_mono_homothetic_copy (Finset.range (k+1)) coloring
+--use what we just obtained in this theorem
+use ⟨a + d, by omega⟩, ⟨d, hdpos⟩, c
+intro i
+-- simp so we no longer have a bunch of finset stuff
+simp_all only [PNat.mk_coe, Finset.mem_range, Order.lt_add_one_iff]
+-- these are equal by distributive and associatve property
+have h_match : a + d + (i : ℕ) * d = d * ((i : ℕ) + 1) + a := by ring
+-- h match turns d + i * d to (i + 1) * d and swaps the order of the terms using associativity
+rw [h_match]
+-- apply hmono, given the colirg in the goal, there is some s ≤ k, that s is i + 1 in our coloring
+apply hmono
+-- i is less then k by def of fin
+exact i.is_lt
 
---doesn't hacve updated color function, should work on v2 instead
-/-- The finitistic van der Waerden theorem -/
+/-- doesn't hacve updated color function, should work on v2 instead
+The finitistic van der Waerden theorem -/
 theorem thm_fin_vdW
 (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : Fin N → Fin r), ∃ (a d : ℕ+)
@@ -68,5 +74,5 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     sorry
   simp_all only [not_exists, Subtype.forall, chooser]
   have inf_vdW := thm_inf_vdW k r
-  
+
   sorry
