@@ -158,18 +158,6 @@ def_PR coeff := by
 sorry
 -- TODO: SCAFFOLD THIS
 
-example
-  {n : ℕ+} (finite_seq_coeff : ( (Fin n) → ℤ) )
-  (h_sum : ∑ i : Fin (n : ℕ), finite_seq_coeff i = 0)
-  (h_not_all_zero : ∃ i : Fin (n : ℕ), finite_seq_coeff i ≠ 0) :
-  (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0):= by
-  let pos := Finset.filter (fun α ↦ α = 0) ({x : Fin n | finite_seq_coeff x})
-  let eq := Finset.filter (fun α ↦ α > 0) ({x : Fin n | finite_seq_coeff x = 0})
-  let neg := Finset.filter (fun α ↦ α > 0) ({x : Fin n | finite_seq_coeff x = 0})
-  pos.isDis
-
-  sorry
-
 lemma lemma_sum_apply_split (len : ℕ) (f : ℕ → ℕ) (left : Finset <| Fin len)
   (right : Finset <| Fin len) (hp : Disjoint left right) :
   (∑ (i ∈ left ∪ right), f i) = (∑ (i ∈ left), f i + ∑ (i ∈ right), f i)
