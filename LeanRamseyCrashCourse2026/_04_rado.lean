@@ -467,6 +467,12 @@ def_PR coeff := by
 
   obtain ⟨natural1 , natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k,by positivity⟩ s r coloring
 
+  --def x : Fin n → ℕ+ := fun (i : Fin n) ↦ SOMETHING
 
+  --have x is monochromatic
+
+  -- use x
+  -- use x is monochromatic
+  -- exact after_results natural1 natural2?
 
   sorry
