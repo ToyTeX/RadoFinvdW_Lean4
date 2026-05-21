@@ -285,7 +285,9 @@ def_PR coeff := by
 
   have after_results : ∀  (c d :  ℤ)  , ∑(i : I), ( c + d * t i ) * (coeff i) + ∑ (j : J), d * s * (coeff j) = 0 := sorry
 
-  have emax : ∃(i:I) , ∀ (j:I), t j ≤ t i  := sorry
+  have emax : ∃(i : I), ∀ (j : I), t j ≤ t i := by
+    have I_empt: Nonempty I := I_none_empty.to_subtype
+    exact Finite.exists_max (fun (i : I) => t i)
 
   obtain ⟨i,hi⟩ :=  emax
 
