@@ -58,7 +58,6 @@ lemma lemma_coloring_property
   have remove_redundant_div := cancel_division max_p_divided
   simp [remove_redundant_div]
 
-
 lemma div_n_by_pow_p {p k n : ℕ} (hk : k ≤ padicValNat p n) : p^k ∣ n := by
   exact dvd_trans (pow_dvd_pow p hk) pow_padicValNat_dvd
 
@@ -68,11 +67,11 @@ def NtoI' --TODO: Make more specific
   fun i ↦ ((x i : ℕ) : ℤ)
 
 def solves_linear_eqn_modular
-{n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ ) (p:ℕ) :=
+{n : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ) :=
   ∑ (i : Fin n), ((coeff i) * (x i)) ≡ 0 [ZMOD p]
 
 def solves_linear_eqn_modular_sum_equivelence
-{n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ)  (p:ℕ) (c:ℕ) :=
+{n : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ) (c : ℕ) :=
 0 ≡ ∑ (i : Fin n), ((coeff i) * (x i)) [ZMOD p] ∧
 ∑ (i : Fin n), ((coeff i) * (x i)) ≡ c * ∑ (i : Fin n), (coeff i) [ZMOD p]
 
@@ -140,23 +139,34 @@ theorem thm_pr_implies_subsum_zero
   (∃ (i : Fin n), padicValNat p (S i) = m)
   ∧ (∀ (i : Fin n), padicValNat p (S i) ≥ m) := by
     let val_set : Finset ℕ := Finset.univ.image (fun i ↦ padicValNat p (S i : ℕ))
-    have h_nonempty : val_set.Nonempty := by aesop
+    have h_nonempty : val_set.Nonempty := by simp_all only [EuclideanDomain.mod_eq_zero,
+    Finset.image_nonempty,
+    Finset.univ_nonempty,
+    fp, val_set]
     let val_set_min : ℕ := val_set.min' h_nonempty
     use val_set_min
 
     have h_min_in_set : val_set_min ∈ val_set := Finset.min'_mem val_set h_nonempty
 
-    have h_exists : ∃ (i : Fin n), padicValNat p (S i : ℕ) = val_set_min := by aesop
+    have h_exists : ∃ (i : Fin n), padicValNat p (S i : ℕ) = val_set_min := by simp_all only [
+    EuclideanDomain.mod_eq_zero, Finset.mem_image,
+    Finset.mem_univ, true_and, fp, val_set, val_set_min]
 
     obtain ⟨i, h_eq⟩ := h_exists
     constructor
     · use i
     · intro i_all
       have h_iall_lt : padicValNat ↑p ↑(S i_all) ≥ val_set_min := by
-        have h_in_set : padicValNat p (S i_all : ℕ) ∈ val_set := by aesop
+        have h_in_set : padicValNat p (S i_all : ℕ) ∈ val_set := by simp_all only [
+          EuclideanDomain.mod_eq_zero,
+          Finset.mem_image,
+          Finset.mem_univ,
+          true_and, exists_apply_eq_apply, fp,
+      val_set, val_set_min]
         apply Finset.min'_le
         exact h_in_set
-      aesop
+      simp_all only [EuclideanDomain.mod_eq_zero, Finset.mem_image, Finset.mem_univ, true_and,
+      ge_iff_le, fp, val_set, val_set_min]
 
   -- Proof: define m to be the minimum of padicValNat p (S i).
   obtain ⟨m, padic, padicinequality⟩ :=  existsMin
@@ -210,20 +220,30 @@ theorem thm_pr_implies_subsum_zero
       constructor
       · have h_not_zero : c_fin.val ≠ 0 := by
           intro h_zero
-          have h_mod : (Nat.divMaxPow (S ⟨0, n.pos⟩ : ℕ) (p : ℕ)) % (p : ℕ) = 0 := by apply?
+          have h_mod : (Nat.divMaxPow (S ⟨0, n.pos⟩ : ℕ) (p : ℕ)) % (p : ℕ) = 0 := by calc
+            (Nat.divMaxPow (S ⟨0, n.pos⟩ : ℕ) (p : ℕ)) % (p : ℕ)
+              = (fp (S ⟨0, n.pos⟩)).val := by rfl
+            _ = c_fin.val              := by rw [h_color_S]
+            _ = 0                      := h_zero
           have h_dvd := Nat.dvd_of_mod_eq_zero h_mod
-          apply?
+          exact Nat.not_dvd_divMaxPow p_is_prime.one_lt (S ⟨0, n.pos⟩).ne_zero h_dvd
         omega
       · omega
     · intro all_i
       have h_original_color : fp (S all_i) = c_fin := h_color_S all_i
-      have h_same_color : fp (S' all_i) = fp (S all_i) := by apply?
-      aesop
+      have h_same_color : fp (S' all_i) = fp (S all_i) := by
+        have h_prop_S := lemma_coloring_property p_is_prime (S all_i)
+        have h_prop_S' := lemma_coloring_property p_is_prime (S' all_i)
+        have h_div_eq : Nat.divMaxPow (S all_i : ℕ) p = Nat.divMaxPow (S' all_i : ℕ) p := by
+          sorry
+        aesop
+      subst h_original_color
+      simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, fp]
 
   obtain ⟨c , c_prop⟩ := third_claim
 --have colormapping
---let J := J = {i ∈ {1,..., n} | vp(si) < m}
-  let J := {i : Fin n |  padicValNat p (S i) < m }
+--let J := J = {i ∈ {1,..., n} | vp(si) > m}
+  let J := {i : Fin n |  padicValNat p (S i) > m }
 
   --let I :=  {i ∈ {1,...,n} | νp(si) = m}
   let I := {i : Fin n | padicValNat p (S i) = m}
@@ -233,17 +253,20 @@ theorem thm_pr_implies_subsum_zero
   have  I_not_empty :  I.Nonempty  := by
     obtain ⟨i_min, h_eq_m⟩ := padic
     use i_min
-    simp_all
-    aesop
+    simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, Finset.mem_Icc]
+    simp_all only [Set.mem_setOf_eq, fp, I]
 
   have  I_modular :  ∀ i ∈ I, S' i ≡ c[MOD p] := by
     intro all_i all_i_in_I
-    have h_not_dvd : ¬((p : ℕ) ∣ (S' all_i : ℕ)) := by sorry
+    have h_not_dvd : ¬((p : ℕ) ∣ (S' all_i : ℕ)) := by
+      intro p_divided_by_Si
+      simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, Finset.mem_Icc]
+      sorry
     sorry
 
   have  J_modular :  ∀ j ∈ J, S' j ≡ 0 [MOD p] := by
     intro all_j all_j_in_J
-    have h_dvd : (p : ℕ) ∣ (S' all_j : ℕ) := by grind
+    have h_dvd : (p : ℕ) ∣ (S' all_j : ℕ) := by sorry
     exact Nat.modEq_zero_iff_dvd.mpr h_dvd
 
   -- I_not_empty : I ≠ ∅ := sorry
@@ -253,7 +276,6 @@ theorem thm_pr_implies_subsum_zero
   -- have results_for_linear : a1s′1 +...+ ans′n ≡ 0 modulo p := sorry
   have results_from_linear : solves_linear_eqn_modular coeff (NtoI S') (p) := by
     sorry
-
   -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= sorry
   have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := sorry
 
