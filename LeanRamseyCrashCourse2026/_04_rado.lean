@@ -258,12 +258,14 @@ theorem thm_pr_implies_subsum_zero
   -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= sorry
   have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := sorry
 
-  -- have result2_from_I_J : ∑ ai ≡ 0 (mod p) := sorry
+  -- have result2_from_I_J : ∑ (i: I), coeff i ≡ 0 (mod p) := sorry
   have result2_from_I_J :   (modular_sum_final_result coeff (NtoI S')) p   := sorry
 
-  -- have finale : stuff :=
-  --HAVE P DIVED THE SUB SUM
-  --HAVE P DOES NOT DIVIED THE SUBSUM
+
+  --have p_diveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, (a % p = 0) := sorry
+  --have p_ndiveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := sorry
+
+
   sorry
 
 
@@ -369,7 +371,12 @@ def_PR coeff := by
   have assumption_from_Th19 : ∃ (i' : I), (coeff i'≥ 1)  := by sorry
 
   obtain ⟨i'⟩ := assumption_from_Th19
+
   let  s := coeff i'
+  -- this s = is ai*
+
+  -- have s_positive : (s) (1 ≤ s) := sorry
+  -- have s ≥ 1
 
   let J := { i : Fin n | i ∉ I}
 
@@ -393,6 +400,10 @@ def_PR coeff := by
 
   let k := 1 + t i
 
+  --have positivity_of_k_s : (k : ℕ+)(s : ℕ+) := sorry
 
+  have set_positive : (({c +  (t i) * d | i : I} ∪ {s * d}) ⊆ ℕ+) := sorry
+
+  have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ c +  (t i) * d | i : I} ∪ {s * d} : Set ℕ+) (coloring) := sorry
 
   sorry

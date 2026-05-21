@@ -34,6 +34,14 @@ def def_is_monochromatic
 (x : Fin n → α) (coloring : α → β) : Prop :=
 ∃ (color : β), ∀ (i : Fin n), coloring (x i) = color
 
+/-- The finite set `S : Set α` is monochromatic with respect
+to the coloring `coloring : α → β` if `coloring` is a constant function
+on `S` -/
+def def_is_monochromatic_set
+{α β : Type}
+(S : Set α) (coloring : α → β) : Prop :=
+∃ b : β, ∀ x ∈ S, coloring x = b
+
 /-- The finite sequence `Fin n → ℤ` solves the linear equation
 `Fin n → ℤ` if their dot product is equal to zero -/
 def solves_linear_eqn
