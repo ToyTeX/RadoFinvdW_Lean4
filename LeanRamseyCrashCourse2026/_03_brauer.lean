@@ -311,3 +311,11 @@ theorem thm_brauer (k s r : ℕ+) :
   induction' r using PNat.recOn with r IH
   · exact lemma_brauer_base k s
   · exact lemma_brauer_step k s r IH
+
+
+-- Brauer's Theorem (Infinitistic Statement)
+theorem thm_brauer_infinitistic (k s r : ℕ+) (coloring : ℕ+ → Fin r) :
+  ∃ (a d : ℕ+)
+    (color : Fin r),
+    coloring ⟨s * d, by positivity⟩ = color ∧
+    ∀ (j : Fin k), coloring ⟨a + (j : ℕ) * d, by positivity⟩ = color := by sorry

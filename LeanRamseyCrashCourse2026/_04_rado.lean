@@ -370,12 +370,15 @@ def_PR coeff := by
 
   have assumption_from_Th19 : ∃ (i' : I), (coeff i'≥ 1)  := by sorry
 
-  obtain ⟨i'⟩ := assumption_from_Th19
+  obtain ⟨i',hi'⟩ := assumption_from_Th19
 
   let  s := coeff i'
-  -- this s = is ai*
+  -- this s = is ai*+
 
-  -- have s_positive : (s) (1 ≤ s) := sorry
+  let s : ℕ+ := by aesop
+
+  have s_positive : (1 ≤ s) := by sorry
+
   -- have s ≥ 1
 
   let J := { i : Fin n | i ∉ I}
@@ -402,8 +405,16 @@ def_PR coeff := by
 
   --have positivity_of_k_s : (k : ℕ+)(s : ℕ+) := sorry
 
-  have set_positive : (({c +  (t i) * d | i : I} ∪ {s * d}) ⊆ ℕ+) := sorry
+  --have sd_pos (c d : ℕ+) : s * d >= 1 := sorry
 
-  have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ c +  (t i) * d | i : I} ∪ {s * d} : Set ℕ+) (coloring) := sorry
+  --have cd_pos (c d : ℕ+) : ∀ (i : I), c +  (t i) * d >= 1 := sorry
+
+  --have set_positive : ∀ (c d : ℕ+), OfNat (Set ℕ+) ({ k : ℤ | ∃ (i : I), c +  (t i) * d} ∪ {(s * d : ℤ)}) := sorry
+
+  --have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ k : ℕ+ | ∃ (i : I), c +  (t i) * d} ∪ {((⟨s,s_positive⟩ * d : ℕ+)}) (coloring) := sorry
+
+  obtain ⟨natural1 , natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k,by positivity⟩ s r coloring
+
+
 
   sorry
