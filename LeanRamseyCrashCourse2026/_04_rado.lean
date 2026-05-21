@@ -346,7 +346,7 @@ lemma lemma_positive_linear_combo
 {n : ℕ+} (coeff : Fin n → ℤ) (I : Finset (Fin (n : ℕ)))
 (h_sum : ∑ i ∈ I, coeff i = 0) (m : ℤ) (i : Fin (n : ℕ)) (hi : i ∈ I) :
 ∃ (lambda_seq : Fin (n : ℕ) → ℕ), -(coeff i) * m = ∑ j ∈ I, (lambda_seq j : ℤ) * coeff j := by
-sorry
+  sorry
 
 
 lemma max_value
