@@ -43,30 +43,37 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
   by_contra h
   push Not at h
+  have inf_vdW := thm_inf_vdW k r
   have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ → Fin r), ∀ (a d : ℕ+),
    ∀ (i : Fin r), ∃  (j : Fin k), coloring (a + j * d) ≠ i := by
+    simp_all only [ne_eq]
     sorry
   let chooser := fun N ↦ Classical.choose (h N)
   have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
   (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
   def_is_monochromatic (fun (j : Fin k) ↦
-    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by sorry
+    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by
+    sorry
   have g : ∀ (N : ℕ+), ∃ gn : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
   gn i = (chooser N) i := by
     intro N
     simp_all only [ne_eq, not_exists, Subtype.forall, chooser]
-    obtain ⟨w, h_1⟩ := neg_inf_vdW
-    obtain ⟨w_1, h_1⟩ := h_1
-    obtain ⟨w_2, h_1⟩ := h_1
     apply Exists.intro
     · intro a b
       rfl
   let gchooser := fun N ↦  Classical.choose (g N)
   have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
-      intro i
-      sorry
+    intro i i_1
+    simp_all [chooser, gchooser]
+    obtain ⟨val, property⟩ := i_1
+    obtain ⟨w, h_1⟩ := neg_inf_vdW
+    obtain ⟨w_1, h_1⟩ := h_1
+    obtain ⟨w_2, h_1⟩ := h_1
+    
+    sorry
 
-  have inf_vdW := thm_inf_vdW k r
+
+
   sorry
 
 --/Lemma for convergence that will be used in proof of Finitistic VDW -/
