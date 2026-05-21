@@ -1,4 +1,5 @@
 import LeanRamseyCrashCourse2026._03_brauer
+set_option linter.style.emptyLine false
 
 /-- A linear equation `coeff : Fin n → ℤ` is PR (partition regular) if
 for all finite colorings of the positive integers, there exists
@@ -29,7 +30,7 @@ def def_prime_coloring
 
 /-- Second half of prime coloring theorem, if p^k has already been divided out, it
     cannot be divided again.
---/
+-/
 lemma lemma_divMaxPow_n_if_not_div (n p : ℕ) :
   ¬(p ∣ n) → (Nat.divMaxPow n p = n) := by
   intro hpn

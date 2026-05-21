@@ -1,4 +1,6 @@
 import LeanRamseyCrashCourse2026._02_vdw
+set_option linter.style.emptyLine false
+
 /-- Brauer Base Case -/
 lemma lemma_brauer_base (k s : ℕ+) :
   ∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ 1}),

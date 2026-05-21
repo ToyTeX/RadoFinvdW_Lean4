@@ -1,5 +1,7 @@
 import LeanRamseyCrashCourse2026._01_defs
 import Mathlib.Combinatorics.HalesJewett
+set_option linter.style.emptyLine false
+
 /-- The infinitistic van der Waerden theorem -/
 theorem thm_inf_vdW
 (k r : ℕ) :
@@ -69,7 +71,7 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     obtain ⟨w, h_1⟩ := neg_inf_vdW
     obtain ⟨w_1, h_1⟩ := h_1
     obtain ⟨w_2, h_1⟩ := h_1
-    
+
     sorry
 
 
