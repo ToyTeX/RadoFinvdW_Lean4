@@ -92,30 +92,58 @@ theorem thm_pr_implies_subsum_zero
 (0 : ℤ) ∈ def_set_of_subsums coeff := by
   by_contra negationOfGoal
 
-  have primeSource :
+  let primeSource :
   ∃ (p : ℕ+) (p_is_prime : Nat.Prime p), ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := by
-    have set_of_subsums := (def_set_of_subsums_finite coeff).toFinset
-    have max_of_subsums := set_of_subsums.sup Int.natAbs
+    let set_of_subsums := (def_set_of_subsums_finite coeff).toFinset
+    let max_of_subsums := set_of_subsums.sup Int.natAbs
     obtain ⟨p, hp_ge, hp_prime⟩ := Nat.exists_infinite_primes ((max_of_subsums : ℕ) + 1)
-    have p_pos : 0 < p := hp_prime.pos
+    let p_pos : 0 < p := hp_prime.pos
     use ⟨p, p_pos⟩
     use hp_prime
 
     intro a h_a_is_subsum
 
+    rcases eq_or_ne a 0 with rfl | ha_ne
+    · trivial
+    · let h_p_gt : max_of_subsums < p := by omega
+      let h_a_pos : 0 < Int.natAbs a := by exact Int.natAbs_pos.mpr ha_ne
+      let h_in_finset : a ∈ set_of_subsums := by
+          change a ∈ (def_set_of_subsums_finite coeff).toFinset
+          exact (Set.Finite.mem_toFinset (def_set_of_subsums_finite coeff)).mpr h_a_is_subsum
+
+      by_contra h_mod_zero
+
+      let h_dvd : (p : ℤ) ∣ a := by
+        exact Int.dvd_iff_emod_eq_zero.mpr h_mod_zero
+
+      let h_a_le_max : a.natAbs ≤ max_of_subsums := by
+        exact Finset.le_sup h_in_finset
+
+      have h_p_le_a : p ≤ a.natAbs := by
+        have h_dvd_nat : p ∣ a.natAbs := Int.natAbs_dvd_natAbs.mpr h_dvd
+        exact Nat.le_of_dvd h_a_pos h_dvd_nat
+      omega
 
 
   obtain ⟨p, p_is_prime, rest⟩ := primeSource
 
   let fp := def_prime_coloring p_is_prime
-  have PR_implication :
+  let PR_implication :
   ∃ (S : Fin n → ℕ+)
-  (proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff (NtoI S) := sorry
+  (proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff (NtoI S) := by
+    sorry
 
   obtain ⟨S ,proofmono, linear_proof⟩  := PR_implication
   --PR implication :  ∃ monoC {Sn} st a1s1 + ... + ansn = 0 := sorry
 
-  have existsMin : ∃ (m : ℕ+), (∃ (i : Fin n), padicValNat p (S i) = m) ∧ (∀ (i : Fin n), padicValNat p (S i) ≥ m) := sorry
+  have existsMin : ∃ (m : ℕ+),
+  (∃ (i : Fin n), padicValNat p (S i) = m)
+  ∧ (∀ (i : Fin n), padicValNat p (S i) ≥ m) := by
+    let m := (5 : ℕ+)
+    use m
+
+
+    sorry
   -- Proof: define m to be the minimum of padicValNat p (S i).
   obtain ⟨m, padic, padicinequality⟩ :=  existsMin
 
