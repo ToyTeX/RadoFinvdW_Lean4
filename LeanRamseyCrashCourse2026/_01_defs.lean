@@ -7,6 +7,7 @@ import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic.Subsingleton
 import Mathlib.Tactic
 import Mathlib.Order.Disjoint
+import Mathlib.Order.Partition.Basic
 
 /-
 *CONVENTIONS*

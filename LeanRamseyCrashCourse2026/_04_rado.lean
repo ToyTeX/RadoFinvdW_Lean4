@@ -9,11 +9,9 @@ def def_PR
 (xIsMonochromatic : def_is_monochromatic x coloring),
 solves_linear_eqn coeff (NtoI x)
 
-/--
-  Assume by contradiction that p ≤ 0, since p ≤ 0 ∧ p ∈ ℕ → p = 0.
+/-- Assume by contradiction that p ≤ 0, since p ≤ 0 ∧ p ∈ ℕ → p = 0.
   By Nat.not_dvd_divMaxPow, p ∤ Nat.divMaxPow n p → p ∤ 0 → p ≠ 0.
-  Contradiction.
---/
+  Contradiction. -/
 lemma lemma_cpos {n p : ℕ+} (pIsPrime : Nat.Prime (p : ℕ)) :
   Nat.divMaxPow (n : ℕ) (p : ℕ) > 0 := by
     by_contra h
@@ -77,8 +75,8 @@ def solves_linear_eqn_modular_sum_equivelence
 0 ≡ ∑ (i : Fin n), ((coeff i) * (x i)) [ZMOD p] ∧
 ∑ (i : Fin n), ((coeff i) * (x i)) ≡ c * ∑ (i : Fin n), (coeff i) [ZMOD p]
 
-def modular_sum_final_result
- {n : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ):=
+ def modular_sum_final_result
+ {n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ ):=
  ∑ (i : Fin n), (coeff i) ≡  0[ZMOD p]
 
 lemma subsums_finite {n : ℕ+} (coeff : Fin n → ℤ) : (def_set_of_subsums coeff).Finite := by
@@ -269,79 +267,111 @@ theorem thm_pr_implies_subsum_zero
   sorry
 
 
+structure SplitDisjoint {n : ℕ+} (set : Finset <| Fin n) (f : Fin n → Prop) (univ_f : Fin n → Prop) where
+  left : Finset (Fin n)
+  right : Finset (Fin n)
+  h_disjoint : Disjoint left right
+  h_union: left ∪ right = set
+  h_left_promise: (∀ x ∈ left, f x) ∧ (∀ x ∈ left, univ_f x)
+  h_right_promise: (∀ x ∈ right, ¬f x) ∧ (∀ x ∈ right, univ_f x)
 
+def lemma_binary_partition
+  {n : ℕ+} {univ_f : Fin n → Prop} {set : Finset <| Fin n} (univ_promise : ∀x ∈ set, univ_f x) (f : Fin n → Prop) [DecidablePred f] : (SplitDisjoint set f univ_f) := by
+    let left := set.filter fun x ↦ f x
+    let right := set.filter fun x ↦ ¬ f x
+    let disjoint := Finset.disjoint_filter_filter_not set set <| fun x ↦ f x
+    let combines_to_univ := Finset.filter_union_filter_not_eq f set
+    let left_promise: (∀ x ∈ left, f x) ∧ (∀ x ∈ left, (univ_f x)) := by
+      simp_all only [Finset.mem_filter, implies_true, and_self, left]
+    let right_promise: (∀ x ∈ right, ¬f x) ∧ (∀ x ∈ right, univ_f x) := by
+      simp_all only [Finset.mem_filter, not_false_eq_true, implies_true, and_self, right]
+    exact ⟨left, right, disjoint, combines_to_univ, left_promise, right_promise⟩
 
-
-lemma lemma_sum_apply_split (len : ℕ) (f : ℕ → ℕ) (left : Finset <| Fin len)
-  (right : Finset <| Fin len) (hp : Disjoint left right) :
-  (∑ (i ∈ left ∪ right), f i) = (∑ (i ∈ left), f i + ∑ (i ∈ right), f i)
-:= by
-  simp_all only [Finset.sum_union]
-
--- Fintype.sum_empty // sum of emtpy set is 0
--- Finset.sum_union // paritioning the set into two pieces
---
-
+def true_for_finset {n : ℕ+} (set: Finset <| Fin n) : ∀ x ∈ set, (fun x ↦ x = x) x := by
+  intro x a
+  simp_all only
 
 lemma lemma_subsum_zero_implies_one_positive
   {n : ℕ+} (finite_seq_coeff : ( (Fin n) → ℤ) )
   (h_sum : ∑ i : Fin (n : ℕ), finite_seq_coeff i = 0)
   (h_not_all_zero : ∃ i : Fin (n : ℕ), finite_seq_coeff i ≠ 0) :
-  (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0):= by
+  (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0) := by
+    -- This proof follows by intimidation (and verification)
     by_contra h_contra
     push Not at h_contra
+    let all_outputs := (Finset.univ : (Finset <| Fin n))
+    let ⟨gt_zero, le_zero, gt_le_0_disj, gt_le_0_union, gt_promise, le_promise⟩ :=
+      lemma_binary_partition (true_for_finset all_outputs) <| fun x ↦ finite_seq_coeff x > 0
+    let ⟨eq_zero, lt_zero, lt_eq_0_disj, lt_eq_0_union, eq_promise, lt_promise⟩ :=
+      lemma_binary_partition le_promise.1 <| fun x ↦ finite_seq_coeff x = 0
 
-    let all_outputs := (Finset.univ : (Finset $ Fin n)).image finite_seq_coeff
-    let eq_zero := (all_outputs.filter <| fun x ↦ x = 0)
-    let lt_zero := (all_outputs.filter <| fun x ↦ x < 0)
-    let gt_zero := (all_outputs.filter <| fun x ↦ x > 0)
+    have equal_subsets: (∑ (i ∈ all_outputs), finite_seq_coeff i) =
+      (∑ (i ∈ gt_zero ∪ eq_zero ∪ lt_zero), finite_seq_coeff i)
+    := by
+      grind => ac
 
-    have sum_all_eq_0: ∑ i, finite_seq_coeff i = 0 → (∑ (k ∈ lt_zero), k + ∑ (k ∈ eq_zero), k + ∑ (k ∈ gt_zero), k) = 0 := by
-      unfold eq_zero lt_zero gt_zero all_outputs
-      sorry
-    sorry
+    have expand_subsets_over_sum: (∑ (i ∈ gt_zero ∪ eq_zero ∪ lt_zero), finite_seq_coeff i) =
+      (∑ (i ∈ gt_zero), finite_seq_coeff i + ∑ (i ∈ eq_zero), finite_seq_coeff i +
+      ∑ (i ∈ lt_zero), finite_seq_coeff i)
+    := by
+      have := Finset.sum_union (f := finite_seq_coeff) gt_le_0_disj
+      have := Finset.sum_union (f := finite_seq_coeff) lt_eq_0_disj
+      grind only
 
--- lemma lemma_subsum_zero_implies_one_positive
---   {n : ℕ+} (finite_seq_coeff : ( (Fin n) → ℤ) )
---   (h_sum : ∑ i : Fin (n : ℕ), finite_seq_coeff i = 0)
---   (h_not_all_zero : ∃ i : Fin (n : ℕ), finite_seq_coeff i ≠ 0) :
---   (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0):= by
---     by_contra h_contra
---     push Not at h_contra
+    have sum_zero_eq_zero: ∑ x ∈ eq_zero, finite_seq_coeff x = 0 := by
+      have ⟨eq_zero_promise, _⟩ := eq_promise
+      simp_all only [ne_eq, gt_iff_lt, implies_true, and_true, not_lt, and_self,
+        lt_self_iff_false, not_false_eq_true, Finset.union_assoc, Finset.sum_const_zero,
+        add_zero]
 
---     have all_outputs := (Finset.univ : (Finset $ Fin n)).image finite_seq_coeff
---     let eq_zero := (all_outputs.filter <| fun x ↦ x = 0)
---     let lt_zero := (all_outputs.filter <| fun x ↦ x < 0)
---     let gt_zero := (all_outputs.filter <| fun x ↦ x < 0)
+    have set_gt_zero_is_empty : gt_zero = ∅ := by
+      grind only [← Finset.notMem_empty]
 
---     have sum_all_eq_0: ∑ (k ∈ all_outputs), k = 0 := by
---       simp_all only [ne_eq]
+    have sum_gt_zero_is_zero : ∑ (i ∈ ∅), finite_seq_coeff i = 0 := Finset.sum_empty
 
+    rw [equal_subsets, expand_subsets_over_sum, sum_zero_eq_zero,
+        set_gt_zero_is_empty, Finset.sum_empty] at h_sum
 
+    have h_right_promise_all_outputs : (∃ i, finite_seq_coeff i ≠ 0)
+      → (∃ i ∈ le_zero, finite_seq_coeff i ≠ 0)
+    := by
+      intro a
+      subst lt_eq_0_union set_gt_zero_is_empty
+      simp_all only [ne_eq, add_zero, zero_add, Finset.sum_const_zero, Finset.sum_empty,
+        Finset.mem_union, gt_iff_lt, not_lt, implies_true, Finset.notMem_empty, IsEmpty.forall_iff,
+        Finset.empty_union,Finset.disjoint_union_right, Finset.disjoint_empty_left, and_self,
+        Finset.mem_univ, true_and, all_outputs]
 
---     rcases lt_or_eq_of_le (h_contra i) with hi_neg | hi_zero
---     ·
---       -- Construct a finset with finite_seq_coeff applied
+    have lt_zero_not_zero : (∃ i, finite_seq_coeff i ≠ 0) →
+      (∃ i ∈ lt_zero, finite_seq_coeff i ≠ 0)
+    := by
+      intro a
+      subst lt_eq_0_union set_gt_zero_is_empty
+      simp_all only [ne_eq, add_zero, Finset.mem_union, or_true, zero_add, true_or, and_true,
+        gt_iff_lt, not_false_eq_true, implies_true, Finset.sum_const_zero, Finset.sum_empty,
+        not_lt, and_self, forall_const, Finset.notMem_empty, IsEmpty.forall_iff,
+        Finset.empty_union, Finset.disjoint_union_right,
+        Finset.disjoint_empty_left, all_outputs]
+      simp_all only
+      obtain ⟨w, h⟩ := a
+      obtain ⟨w_1, h_1⟩ := h_right_promise_all_outputs
+      obtain ⟨left, right⟩ := h_1
+      cases left with
+      | inl h_1 => simp_all only [not_true_eq_false]
+      | inr h_2 =>
+        simp_all only [not_false_eq_true]
+        apply Exists.intro
+        · apply And.intro
+          · exact h_2
+          · simp_all only [not_false_eq_true]
 
+    apply lt_zero_not_zero at h_not_all_zero
+    have lt_zero_sum_lt_zero: ∑ (x ∈ lt_zero), finite_seq_coeff x < 0 := by
+      exact Finset.sum_neg (by grind only) (by grind only [= Finset.nonempty_def])
 
-
---       calc
---         ∑ (k ∈ all_outputs), k = 0 := by
---           sorry
---         ∑ (i ∈ all_outputs) = ∑ (i ∈ eq_zero ⋃ kt_zero) := by
---           sorry
---         ∑ (i ∈ eq_zero ⋃ kt_zero) = (∑ (i ∈ left), i + ∑ (i ∈ right), i) := by
---           sorry
---         _ := sorry
---       sorry
-
---     · simp_all only [ne_eq, not_true_eq_false]
-
-    /- Scaffolding suggests: try linear arithmatic module to try and force this into two inequality
-    cases, where if it is all equal to zero, then all terms are equal to zero, which contras
-    hypothesis
-    Otherwise, if its all less than zero, sum of all negatives + zeros is negative. Total sum is
-    said to be zero. Difference is a contradiction if no positives exist by linarith. -/
+    subst lt_eq_0_union set_gt_zero_is_empty
+    simp_all only [add_zero, Finset.mem_union, or_true, zero_add, true_or, gt_iff_lt,
+      implies_true, Finset.sum_const_zero, Finset.sum_empty, ne_eq, lt_self_iff_false]
 
 /-- Positive linear combination -/
 lemma lemma_positive_linear_combo
