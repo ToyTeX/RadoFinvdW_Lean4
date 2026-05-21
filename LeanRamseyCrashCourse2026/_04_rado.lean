@@ -131,39 +131,98 @@ theorem thm_pr_implies_subsum_zero
   let PR_implication :
   ∃ (S : Fin n → ℕ+)
   (proofmono: def_is_monochromatic S fp), solves_linear_eqn coeff (NtoI S) := by
-    sorry
+    obtain ⟨S, h_mono, h_solves⟩ := h_PR p fp
+    use S
 
   obtain ⟨S ,proofmono, linear_proof⟩  := PR_implication
   --PR implication :  ∃ monoC {Sn} st a1s1 + ... + ansn = 0 := sorry
 
-  have existsMin : ∃ (m : ℕ+),
+  have existsMin : ∃ (m : ℕ),
   (∃ (i : Fin n), padicValNat p (S i) = m)
   ∧ (∀ (i : Fin n), padicValNat p (S i) ≥ m) := by
-    let m := (5 : ℕ+)
-    use m
+    let val_set : Finset ℕ := Finset.univ.image (fun i ↦ padicValNat p (S i : ℕ))
+    have h_nonempty : val_set.Nonempty := by aesop
+    let val_set_min : ℕ := val_set.min' h_nonempty
+    use val_set_min
 
+    have h_min_in_set : val_set_min ∈ val_set := Finset.min'_mem val_set h_nonempty
 
-    sorry
+    have h_exists : ∃ (i : Fin n), padicValNat p (S i : ℕ) = val_set_min := by aesop
+
+    obtain ⟨i, h_eq⟩ := h_exists
+    constructor
+    · use i
+    · intro i_all
+      have h_iall_lt : padicValNat ↑p ↑(S i_all) ≥ val_set_min := by
+        have h_in_set : padicValNat p (S i_all : ℕ) ∈ val_set := by aesop
+        apply Finset.min'_le
+        exact h_in_set
+      aesop
+
   -- Proof: define m to be the minimum of padicValNat p (S i).
   obtain ⟨m, padic, padicinequality⟩ :=  existsMin
 
   --let m := Finset.inf hI (fun i => ν p (s i))
   --let m := min_i(ν_p(s_i))
  --def padicValNat(p n : ℕ) :
-  have Function_of_S'_i : ∃ (S' : Fin n → ℕ+), ∀ (i : Fin n), (S i) = (S' i) * (p : ℕ)^(m : ℕ) := sorry
+  let Function_of_S'_i : ∃ (S' : Fin n → ℕ+), ∀ (i : Fin n), (S i) = (S' i) * (p : ℕ)^(m : ℕ) := by
+    let S' : Fin n → ℕ+ := fun i ↦
+      have h_dvd : (p : ℕ)^m ∣ (S i : ℕ) := div_n_by_pow_p (padicinequality i)
+      have h_div_pos : 0 < (S i : ℕ) / (p : ℕ)^m := by
+        have h_S_pos : 0 < (S i : ℕ) := (S i).pos
+        have h_le : (p : ℕ)^m ≤ (S i : ℕ) := Nat.le_of_dvd h_S_pos h_dvd
+        aesop
+      ⟨(S i : ℕ) / (p : ℕ)^m, h_div_pos⟩
+
+    use S'
+    intro i_all
+    have h_dvd : (p : ℕ)^m ∣ (S i_all : ℕ) := div_n_by_pow_p (padicinequality i_all)
+    exact Nat.eq_mul_of_div_eq_left h_dvd rfl
   -- USE div_n_by_pow_p
 
   obtain ⟨S' , formula⟩ := Function_of_S'_i
 
   -- siPrimesArePositiveIntegers : s′1,..., s′n ∈ N := sorry
   -- linearsumzero : a1s′1 +...+ ans′n = 0; := sorry
-  have first_claim_second_claim: ∃ (S' : Fin n → ℕ) , (solves_linear_eqn coeff (NtoI' S')) := sorry
+  have first_claim_second_claim: ∃ (S' : Fin n → ℕ) , (solves_linear_eqn coeff (NtoI' S')) := by
+    let S'_nat : Fin n → ℕ := fun i ↦ (S' i : ℕ)
+    use S'_nat
+
+    unfold solves_linear_eqn NtoI at linear_proof
+
+    have h_eq : ∀ i, (S i : ℤ) = (S'_nat i : ℤ) * (p : ℤ) ^ m := by aesop
+    have h_sum : (∑ i, coeff i * (S'_nat i : ℤ)) * (p : ℤ) ^ m = 0 := by
+      rw [Finset.sum_mul]
+      apply Eq.trans _ linear_proof
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [mul_assoc, ← h_eq i]
+
+    aesop
 
 -- colormapping : ∃ c∈ {1,...,p − 1} ∀ i ∈ {1,..,n} ,fp(s′i) = c := sorry
-  have third_claim: ∃c : ℕ , c ∈ Finset.Icc (1:ℕ) (p-1) ∧ ∀ i :Fin n , fp (S' i) = c := sorry
+  have third_claim: ∃c : ℕ , c ∈ Finset.Icc (1:ℕ) (p-1) ∧ ∀ i :Fin n , fp (S' i) = c := by
+    unfold def_is_monochromatic at proofmono
+    obtain ⟨c_fin, h_color_S⟩ := proofmono
+    use c_fin
+
+    constructor
+    · rw [Finset.mem_Icc]
+      constructor
+      · have h_not_zero : c_fin.val ≠ 0 := by
+          intro h_zero
+          have h_mod : (Nat.divMaxPow (S ⟨0, n.pos⟩ : ℕ) (p : ℕ)) % (p : ℕ) = 0 := by apply?
+          have h_dvd := Nat.dvd_of_mod_eq_zero h_mod
+          apply?
+        omega
+      · omega
+    · intro all_i
+      have h_original_color : fp (S all_i) = c_fin := h_color_S all_i
+      have h_same_color : fp (S' all_i) = fp (S all_i) := by apply?
+      aesop
+
   obtain ⟨c , c_prop⟩ := third_claim
 --have colormapping
-
 --let J := J = {i ∈ {1,..., n} | vp(si) < m}
   let J := {i : Fin n |  padicValNat p (S i) < m }
 
@@ -172,16 +231,29 @@ theorem thm_pr_implies_subsum_zero
 
 
 
-  have  I_not_empty :  I.Nonempty  := sorry
-  have  I_modular :  ∀ i ∈ I, S' i ≡ c[MOD p] := sorry
-  have  J_modular :  ∀ j ∈ J, S' j ≡ 0 [MOD p] := sorry
+  have  I_not_empty :  I.Nonempty  := by
+    obtain ⟨i_min, h_eq_m⟩ := padic
+    use i_min
+    simp_all
+    aesop
+
+  have  I_modular :  ∀ i ∈ I, S' i ≡ c[MOD p] := by
+    intro all_i all_i_in_I
+    have h_not_dvd : ¬((p : ℕ) ∣ (S' all_i : ℕ)) := by sorry
+    sorry
+
+  have  J_modular :  ∀ j ∈ J, S' j ≡ 0 [MOD p] := by
+    intro all_j all_j_in_J
+    have h_dvd : (p : ℕ) ∣ (S' all_j : ℕ) := by grind
+    exact Nat.modEq_zero_iff_dvd.mpr h_dvd
 
   -- I_not_empty : I ≠ ∅ := sorry
   -- I_modular :   ∀ i ∈ I, s′i ≡ c(mod p) := sorry
   -- J_modular :  := sorry ∀ j ∈ J, s′j ≡ 0 (mod p) := sorry
 
   -- have results_for_linear : a1s′1 +...+ ans′n ≡ 0 modulo p := sorry
-  have results_from_linear : solves_linear_eqn_modular coeff (NtoI S') (p) := sorry
+  have results_from_linear : solves_linear_eqn_modular coeff (NtoI S') (p) := by
+    sorry
 
   -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= sorry
   have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := sorry
