@@ -289,15 +289,6 @@ theorem thm_pr_implies_subsum_zero
 
   sorry
 
-
--- If 0 is a subsum of the coefficients, then E is PR
-theorem thm_subsum_zero_implies_pr
-{n : ℕ+} (coeff : Fin n → ℤ)
-(h_zero_subsum : (0 : ℤ) ∈ def_set_of_subsums coeff) :
-def_PR coeff := by
-sorry
--- TODO: SCAFFOLD THIS
-
 structure SplitDisjoint {n : ℕ+} (set : Finset <| Fin n) (f : Fin n → Prop) (univ_f : Fin n → Prop) where
   left : Finset (Fin n)
   right : Finset (Fin n)
