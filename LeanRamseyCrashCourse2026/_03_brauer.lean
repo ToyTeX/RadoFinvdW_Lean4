@@ -316,12 +316,10 @@ theorem thm_brauer (k s r : ℕ+) :
 
 
 -- Brauer's Theorem (Infinitistic Statement)
-theorem thm_inf_brauer (k s r : ℕ+) :
-  ∀ (coloring : ℕ → Fin r),
+theorem thm_inf_brauer (k s r : ℕ+) (coloring : ℕ+ → Fin r) :
   ∃ (a d : ℕ+) (color : Fin r),
-    coloring (s * d : ℕ) = color ∧
-    ∀ (j : Fin k), coloring (a + (j : ℕ) * d : ℕ) = color := by
-  intro coloring
+    coloring (s * d : ℕ+) = color ∧
+    ∀ (j : Fin k), coloring (⟨a + (j : ℕ) * d, by positivity⟩) = color := by
   obtain ⟨N, hN⟩ := thm_brauer k s r
 
   let fin_coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r} :=

@@ -1,4 +1,6 @@
 import LeanRamseyCrashCourse2026._03_brauer
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
 set_option linter.style.emptyLine false
 
 /-- A linear equation `coeff : Fin n → ℤ` is PR (partition regular) if
@@ -554,16 +556,21 @@ theorem thm_subsum_zero_implies_pr
 
   have after_results : ∀  (c d :  ℤ)  , ∑(i : I), ( c + d * t i ) * (coeff i) + ∑ (j : J), d * s * (coeff j) = 0 := sorry
 
-  have emax : ∃(i : I), ∀ (j : I), t j ≤ t i := by
-    have I_empt: Nonempty I := I_none_empty.to_subtype
-    exact Finite.exists_max (fun (i : I) => t i)
+  have emax2 : ∃(i : Fin n), ∀ (j : Fin n), t j ≤ t i := by
+    exact Finite.exists_max t
 
-  obtain ⟨i,hi⟩ :=  emax
+  obtain ⟨imax,himax⟩ :=  emax2
 
-  let k := 1 + t i
+  let k := 1 + t imax
+
+  have hk : ∀ (i : Fin n), t i < k := by
+   intro i
+   unfold k
+   specialize himax i
+   grind
 
 
-  obtain ⟨c , d, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k,by positivity⟩ s r coloring
+  obtain ⟨c , d, color, monof1 ,monof2⟩ := thm_inf_brauer ⟨k,by positivity⟩ s r coloring
 
   let x : Fin n → ℕ+ := by
     intro i
@@ -571,10 +578,45 @@ theorem thm_subsum_zero_implies_pr
     · exact ⟨c+d * t i, by positivity⟩
     · exact ⟨d * s ,by positivity⟩
 
-  have InJiffnotInI : ∀ (i : Fin n), i ∈ J ↔ ¬ (i ∈ I) := by sorry
+  have InJiffnotInI : ∀ (i : Fin n), i ∈ J ↔ ¬ (i ∈ I) := by
+   intro i
+   unfold J
+   simp
 
-  have xh : def_is_monochromatic x coloring :=sorry
+  have xh : def_is_monochromatic x coloring := by
+    unfold def_is_monochromatic
+    use color
+    intro i
+    --unfold x
+    by_cases  iInI : i ∈ I
+    · have this : x i = ⟨c + d * t i, by positivity⟩ := by
+        unfold x
+        simp
+        grind
+      --follows from def of x
+      rw [this]
+      have that := monof2 ⟨t i, hk i⟩
+      norm_cast at that
+      simp only at that
+      simp only [mul_comm]
+      exact that
+    · have this : x i = ⟨d * s ,by positivity⟩ := by
+        unfold x
+        simp
+        tauto
+      --follows from def of x
+      rw [this]
+      have that := monof1
+      norm_cast at that
+      simp only [mul_comm] at that
+      exact that
 
-  have xh2 :solves_linear_eqn coeff (NtoI x):= sorry
+  have xh2 :solves_linear_eqn coeff (NtoI x):= by
+    unfold solves_linear_eqn
+    specialize after_results c d
+
+    --#check Finset.sum_add_sum_compl I (NtoI x)
+    rw [(Finset.sum_add_sum_compl I (fun i ↦ (coeff i * (NtoI x i)))).symm]
+    sorry
 
   use x
