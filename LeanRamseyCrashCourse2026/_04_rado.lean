@@ -361,7 +361,8 @@ structure SplitDisjoint {n : ℕ+} (set : Finset <| Fin n) (f : Fin n → Prop) 
   h_right_promise: (∀ x ∈ right, ¬f x) ∧ (∀ x ∈ right, univ_f x)
 
 def lemma_binary_partition
-  {n : ℕ+} {univ_f : Fin n → Prop} {set : Finset <| Fin n} (univ_promise : ∀x ∈ set, univ_f x) (f : Fin n → Prop) [DecidablePred f] : (SplitDisjoint set f univ_f) := by
+  {n : ℕ+} {univ_f : Fin n → Prop} {set : Finset <| Fin n} (univ_promise : ∀ x ∈ set, univ_f x)
+  (f : Fin n → Prop) [DecidablePred f] : (SplitDisjoint set f univ_f) := by
     let left := set.filter fun x ↦ f x
     let right := set.filter fun x ↦ ¬ f x
     let disjoint := Finset.disjoint_filter_filter_not set set <| fun x ↦ f x
