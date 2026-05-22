@@ -1,7 +1,6 @@
 import LeanRamseyCrashCourse2026._01_defs
 import Mathlib.Combinatorics.HalesJewett
-set_option linter.style.emptyLine false
-
+import Mathlib.Topology.Compactness.Compact
 /-- The infinitistic van der Waerden theorem -/
 theorem thm_inf_vdW
 (k r : ℕ) :
@@ -33,7 +32,34 @@ exact i.is_lt
 /- The infinitistic van der Waerden theorem implies the finitistic version.  We  prove this by
 contrdiction and a compactness argument using the language of filters -/
 --TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
-----NEXT STEP: Apply compactness to say that the image of cofinal F under gchooser has cluster pt!
+
+
+section
+-- variable (r : ℕ+)
+
+local instance : TopologicalSpace ℕ+ := by
+  sorry
+
+local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
+
+def X (r : ℕ+) := ℕ+ → {m : ℕ+ // m ≤ r}
+
+local instance : TopologicalSpace (X r) := by
+  sorry
+
+-- Lemma for convergence...
+lemma lemma_convergence_in_seq_space {r : ℕ+}
+    (gp : ℕ+ → (ℕ+ → {m : ℕ+ // m ≤ r}))
+    {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
+    (map : MapClusterPt x (Filter.atTop : Filter ℕ+) gp) :
+    ∀ M : ℕ+, ∃ N : ℕ+, ∀ m : ℕ+, m ≤ M → x m = gp N m := by
+  -- proof here
+   ---have hcompact := by
+   -- exact IsCompact.exists_mapClusterPt (map)
+  sorry
+
+end
+
 
 
 /-- Finitistic VDW  with updated color function -/
@@ -54,31 +80,43 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
   have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
   (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
   def_is_monochromatic (fun (j : Fin k) ↦
-    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by
-    sorry
-  have g : ∀ (N : ℕ+), ∃ gn : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
+    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by sorry
+  have g : ∀ (N : ℕ+), ∃ gn :ℕ+ → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
   gn i = (chooser N) i := by
     intro N
     simp_all only [ne_eq, not_exists, Subtype.forall, chooser]
     apply Exists.intro
     · intro a b
-      rfl
+      sorry
+    sorry
   let gchooser := fun N ↦  Classical.choose (g N)
   have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
-    intro i i_1
-    simp_all [chooser, gchooser]
-    obtain ⟨val, property⟩ := i_1
-    obtain ⟨w, h_1⟩ := neg_inf_vdW
-    obtain ⟨w_1, h_1⟩ := h_1
-    obtain ⟨w_2, h_1⟩ := h_1
+      intro i
+      sorry
+  let X := ℕ+ → {m : ℕ+ // m ≤ r}
+  let s := (Set.univ : Set X)
+  letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
+    --  infer_instance
+  letI : TopologicalSpace X := Pi.topologicalSpace
+    -- infer_instance
 
+  -- letI : CompactSpace {m : ℕ+ // m ≤ r} := by sorry
+    -- infer_instance
+
+  letI : CompactSpace X := by sorry
+    -- infer_instance
+
+  have compacts : IsCompact s := by sorry
+    -- simpa [s] using (isCompact_univ : IsCompact (Set.univ : Set X))
+
+  have filtermap :
+  Filter.map gchooser (Filter.atTop : Filter ℕ+) ≤ Filter.principal s := by
     sorry
-
-
-
-  sorry
-
---/Lemma for convergence that will be used in proof of Finitistic VDW -/
-lemma lemma_convergence_in_seq_space {r : ℕ+} (g : ℕ → (ℕ → Fin r)) {x : ℕ → Fin r} (map : MapClusterPt x (Filter.atTop : Filter ℕ ) g) :
- ∀ M : ℕ , ∃ N : ℕ, ∀ m ≤ M, x m = g N  m  := by
+  have existsclusterpt := IsCompact.exists_mapClusterPt (compacts) (filtermap)
+  obtain ⟨x, x_in_s, map⟩ := existsclusterpt
+    -- sorry
+  have :=
+  lemma_convergence_in_seq_space (gp := gchooser) (x := x) (map := map)
+  simp_all only [not_exists, Subtype.forall, chooser]
+  have inf_vdW := thm_inf_vdW k r
   sorry
