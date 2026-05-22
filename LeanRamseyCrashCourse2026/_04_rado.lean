@@ -462,7 +462,13 @@ lemma lemma_positive_linear_combo
 (h_sum : ∑ i ∈ I, coeff i = 0) (m : ℤ) (i : Fin (n : ℕ)) (hi : i ∈ I) :
 ∃ (lambda_seq : Fin (n : ℕ) → ℕ), -(coeff i) * m = ∑ j ∈ I, (lambda_seq j : ℤ) * coeff j := by
   sorry
-
+  -- ∀ i ∈ I, def s_i (j : ℤ) : ℤ := if j = i then -m else 0
+  -- How to do the summation to show sum with piecewise s_i is equal to - ma_{i_star}
+  -- congr_arg (· + k) h      '''' with h as your hypothesis from previous line.
+  -- Define k as a natural, equal to k = |m| + 1
+  -- have name : statement := proof
+  -- sufficies tactic?
+  -- h
 
 lemma max_value
 {α : Type} (f : α → ℤ) {I : Set α} (hI : I.Finite) :
