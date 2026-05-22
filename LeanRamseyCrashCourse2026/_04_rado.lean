@@ -84,6 +84,15 @@ lemma subsums_finite {n : ℕ+} (coeff : Fin n → ℤ) : (def_set_of_subsums co
   rintro x ⟨I, _, rfl⟩
   exact ⟨I, rfl⟩
 
+lemma lemma_divMaxPow_mul_pow {n p m : ℕ} (hp : 1 < p) (hn : n ≠ 0) :
+  Nat.divMaxPow (n * p^m) p = Nat.divMaxPow n p := by
+    induction m with
+    | zero =>
+      simp only [Nat.pow_zero, mul_one]
+    | succ k ih =>
+      rw [pow_succ, ← mul_assoc]
+      sorry
+
 theorem thm_pr_implies_subsum_zero
 {n : ℕ+} (coeff : Fin n → ℤ)
 (h_PR : def_PR coeff) :
@@ -235,7 +244,9 @@ theorem thm_pr_implies_subsum_zero
         have h_prop_S := lemma_coloring_property p_is_prime (S all_i)
         have h_prop_S' := lemma_coloring_property p_is_prime (S' all_i)
         have h_div_eq : Nat.divMaxPow (S all_i : ℕ) p = Nat.divMaxPow (S' all_i : ℕ) p := by
-          sorry
+          have h_eq : (S all_i : ℕ) = (S' all_i : ℕ) * (p : ℕ)^m := formula all_i
+          rw [h_eq]
+          apply?
         aesop
       subst h_original_color
       simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, fp]
