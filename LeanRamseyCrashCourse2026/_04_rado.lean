@@ -84,15 +84,6 @@ lemma subsums_finite {n : ℕ+} (coeff : Fin n → ℤ) : (def_set_of_subsums co
   rintro x ⟨I, _, rfl⟩
   exact ⟨I, rfl⟩
 
-lemma lemma_divMaxPow_mul_pow {n p m : ℕ} (hp : 1 < p) (_ : n ≠ 0) :
-  Nat.divMaxPow (p^m * n) p = Nat.divMaxPow n p := by
-    if m = 0 then
-      simp_all only [ne_eq, pow_zero, one_mul]
-    else if p = 0 then
-      simp_all only [not_lt_zero]
-    else
-      simp_all only [ne_eq, not_false_eq_true, Nat.divMaxPow_base_pow_mul]
-
 theorem thm_pr_implies_subsum_zero
 {n : ℕ+} (coeff : Fin n → ℤ)
 (h_PR : def_PR coeff) :
@@ -246,7 +237,11 @@ theorem thm_pr_implies_subsum_zero
         have h_div_eq : Nat.divMaxPow (S all_i : ℕ) p = Nat.divMaxPow (S' all_i : ℕ) p := by
           have h_eq : (S all_i : ℕ) = (S' all_i : ℕ) * (p : ℕ)^m := formula all_i
           rw [h_eq]
-          apply?
+          rw [mul_comm]
+          apply Nat.divMaxPow_base_pow_mul
+          intro h_zero
+          have h_pos := p.pos
+          omega
         aesop
       subst h_original_color
       simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, fp]
@@ -467,7 +462,13 @@ lemma lemma_positive_linear_combo
 (h_sum : ∑ i ∈ I, coeff i = 0) (m : ℤ) (i : Fin (n : ℕ)) (hi : i ∈ I) :
 ∃ (lambda_seq : Fin (n : ℕ) → ℕ), -(coeff i) * m = ∑ j ∈ I, (lambda_seq j : ℤ) * coeff j := by
   sorry
-
+  -- ∀ i ∈ I, def s_i (j : ℤ) : ℤ := if j = i then -m else 0
+  -- How to do the summation to show sum with piecewise s_i is equal to - ma_{i_star}
+  -- congr_arg (· + k) h      '''' with h as your hypothesis from previous line.
+  -- Define k as a natural, equal to k = |m| + 1
+  -- have name : statement := proof
+  -- sufficies tactic?
+  -- h
 
 lemma max_value
 {α : Type} (f : α → ℤ) {I : Set α} (hI : I.Finite) :
@@ -536,15 +537,19 @@ theorem thm_subsum_zero_implies_pr
 
   let k := 1 + t i
 
-  --have positivity_of_k_s : (k : ℕ+)(s : ℕ+) := s orry
 
-  --have sd_pos (c d : ℕ+) : s * d >= 1 := s orry
+  obtain ⟨c , d, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k,by positivity⟩ s r coloring
 
-  --have cd_pos (c d : ℕ+) : ∀ (i : I), c +  (t i) * d >= 1 := s orry
+  let x : Fin n → ℕ+ := by
+    intro i
+    by_cases iInI : i ∈ I
+    · exact ⟨c+d * t i, by positivity⟩
+    · exact ⟨d * s ,by positivity⟩
 
-  --have set_positive : ∀ (c d : ℕ+), OfNat (Set ℕ+) ({ k : ℤ | ∃ (i : I), c +  (t i) * d} ∪ {(s * d : ℤ)}) := s orry
+  have InJiffnotInI : ∀ (i : Fin n), i ∈ J ↔ ¬ (i ∈ I) := by sorry
 
-  --have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ k : ℕ+ | ∃ (i : I), c +  (t i) * d} ∪ {((⟨s,s_positive⟩ * d : ℕ+)}) (coloring) := s orry
+  have xh : def_is_monochromatic x coloring :=sorry
 
-  obtain ⟨natural1, natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k, by positivity⟩ s r coloring
-  sorry
+  have xh2 :solves_linear_eqn coeff (NtoI x):= sorry
+
+  use x
