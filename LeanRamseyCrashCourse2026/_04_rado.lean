@@ -335,33 +335,9 @@ theorem thm_pr_implies_subsum_zero
 
   -- have results_for_linear : a1s′1 +...+ ans′n ≡ 0 modulo p := s orry
   have results_from_linear : solves_linear_eqn_modular coeff (NtoI S') (p) := by
-    unfold solves_linear_eqn_modular NtoI
-    unfold solves_linear_eqn NtoI at linear_proof
-
-    simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, Finset.mem_Icc]
-
-    have h_eq : ∀ i, (S i : ℤ) = (S' i : ℤ) * (p : ℤ) ^ m := by aesop
-    have h_sum : (∑ i, coeff i * (S' i : ℤ)) * (p : ℤ) ^ m = 0 := by
-      rw [Finset.sum_mul]
-      apply Eq.trans _ linear_proof
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [mul_assoc, ← h_eq i]
-      simp_all only [Nat.cast_mul, Nat.cast_pow, Set.mem_setOf_eq, gt_iff_lt, implies_true, Finset.mem_univ, fp, I, J]
-    aesop
+    sorry
   -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= s orry
-
-  have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := by
-    unfold solves_linear_eqn_modular_sum_equivelence NtoI
-    unfold solves_linear_eqn NtoI at linear_proof
-    unfold solves_linear_eqn_modular NtoI at results_from_linear
-
-    constructor
-    · symm
-      aesop
-    · have I_m := I_modular
-      have J_m := J_modular
-      sorry
+  have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := sorry
 
   -- have result2_from_I_J : ∑ (i: I), coeff i ≡ 0 (mod p) := s orry
   have result2_from_I_J :   (modular_sum_final_result coeff (NtoI S')) p   := sorry
@@ -369,6 +345,7 @@ theorem thm_pr_implies_subsum_zero
 
   --have p_diveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, (a % p = 0) := s orry
   --have p_ndiveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := s orry
+
 
   sorry
 
@@ -487,8 +464,6 @@ lemma lemma_positive_linear_combo
 (h_sum : ∑ i ∈ I, coeff i = 0) (m : ℤ) (i : Fin (n : ℕ)) (hi : i ∈ I) :
 ∃ (lambda_seq : Fin (n : ℕ) → ℕ), -(coeff i) * m = ∑ j ∈ I, (lambda_seq j : ℤ) * coeff j := by
   sorry
-   -- ∀ i ∈ I, def s_i (j : ℤ) : ℤ := if j = i then -m else 0
-  sorry
   -- ∀ i ∈ I, def s_i (j : ℤ) : ℤ := if j = i then -m else 0
   -- How to do the summation to show sum with piecewise s_i is equal to - ma_{i_star}
   -- congr_arg (· + k) h      '''' with h as your hypothesis from previous line.
@@ -545,16 +520,15 @@ theorem thm_subsum_zero_implies_pr
 
   let aJ := ∑ (j : J), (coeff j)
 
-  have assumption_from_Th20 : ∃ (t : Fin n → ℕ) ,(-s * aJ = ∑ (i ∈ I), (t i) *(coeff i)) := by
-    sorry
+  have assumption_from_Th20 : ∃ (t : Fin n → ℕ) ,(-s * aJ = ∑ (i ∈ I), (t i) *(coeff i)) := by sorry
 
   obtain ⟨t,ht⟩ := assumption_from_Th20
 
-  have results_from_Th20 : ∃   (j :J), ∑(i : I),  t i * (coeff i) +∑ (j : J), s * (coeff j) = -s* aJ + s*aJ  := sorry
+  have results_from_Th20 : ∃   (j :J), ∑(i : I),  t i * (coeff i) +∑ (j : J), s * (coeff j) = -s* aJ + s*aJ  := by sorry
 
   obtain ⟨j,hj⟩ := results_from_Th20
 
-  have after_results : ∀  (c d :  ℤ)  , ∑(i : I), ( c + d * t i ) * (coeff i) + ∑ (j : J), d * s * (coeff j) = 0 := sorry
+  have after_results : ∀  (c d :  ℤ)  , ∑(i : I), ( c + d * t i ) * (coeff i) + ∑ (j : J), d * s * (coeff j) = 0 := by sorry
 
   have emax2 : ∃(i : Fin n), ∀ (j : Fin n), t j ≤ t i := by
     exact Finite.exists_max t
