@@ -256,17 +256,69 @@ theorem thm_pr_implies_subsum_zero
     simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, Finset.mem_Icc]
     simp_all only [Set.mem_setOf_eq, fp, I]
 
-  have  I_modular :  ∀ i ∈ I, S' i ≡ c[MOD p] := by
+  have I_modular : ∀ i ∈ I, S' i ≡ c [MOD p] := by
     intro all_i all_i_in_I
-    have h_not_dvd : ¬((p : ℕ) ∣ (S' all_i : ℕ)) := by
-      intro p_divided_by_Si
-      simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, Finset.mem_Icc]
-      sorry
-    sorry
 
+    -- Prove p does not divide S'_i
+    have h_not_dvd : ¬((p : ℕ) ∣ (S' all_i : ℕ)) := by
+      intro h_div
+
+      have h_m : padicValNat p (S all_i : ℕ) = m := all_i_in_I
+      have h_eq : (S all_i : ℕ) = S' all_i * p^m := formula all_i
+
+      obtain ⟨k, hk⟩ := h_div
+
+      have h_pplus : (p^(m + 1) : ℕ) ∣ (S all_i : ℕ) := by
+        rw [h_eq, hk, pow_succ]
+        use k
+        ring
+
+      rw [← h_m] at h_pplus
+
+      -- Godbless lean search
+      have hp_fact : Fact (Nat.Prime (p : ℕ)) := ⟨p_is_prime⟩
+      exact pow_succ_padicValNat_not_dvd (S all_i).ne_zero h_pplus
+
+    -- Division does nothing to S'
+    have h_div_max : Nat.divMaxPow (S' all_i : ℕ) p = (S' all_i : ℕ) := by
+      exact lemma_divMaxPow_n_if_not_div (S' all_i : ℕ) (p : ℕ) h_not_dvd
+
+    -- Calc is one of the few things that makes sense in lean, a rare friend
+    have h_calc : S' all_i % p = c := by
+      calc S' all_i % (p : ℕ)
+        _ = (Nat.divMaxPow (S' all_i : ℕ) p) % p := by rw [h_div_max]
+        _ = (fp (S' all_i) : ℕ) := by rfl
+          -- This aligns perfectly with def_prime_coloring
+        _ = c := by rw [c_prop.right all_i]
+          -- have to hunt all over the place to find these proofs in here
+
+    have h_c_mod : c % p = c := by
+      -- c < p by "we alraedy solved this"
+      apply Nat.mod_eq_of_lt
+      have h_bounds := c_prop.left
+      grind
+
+    change Nat.ModEq p (S' all_i : ℕ) c
+    dsimp [Nat.ModEq]
+    rw [h_calc, h_c_mod]
+
+  -- borderline copy paste of the above idea for proving p doesn't divide S'
   have  J_modular :  ∀ j ∈ J, S' j ≡ 0 [MOD p] := by
     intro all_j all_j_in_J
-    have h_dvd : (p : ℕ) ∣ (S' all_j : ℕ) := by sorry
+    have h_dvd : (p : ℕ) ∣ (S' all_j : ℕ) := by
+      have h_pow_dvd : (p : ℕ)^(m + 1) ∣ (S all_j : ℕ) := div_n_by_pow_p all_j_in_J
+      have h_eq : (S all_j : ℕ) = S' all_j * p^m := formula all_j
+      rw [h_eq] at h_pow_dvd
+
+      obtain ⟨k, hk⟩ := h_pow_dvd
+      use k
+
+      have expand_s : (S' all_j : ℕ) * p^m = (p * k) * p^m := by
+        rw [hk, pow_succ]
+        ring
+
+      exact Nat.eq_of_mul_eq_mul_right (by positivity) expand_s
+
     exact Nat.modEq_zero_iff_dvd.mpr h_dvd
 
   -- I_not_empty : I ≠ ∅ := sorry

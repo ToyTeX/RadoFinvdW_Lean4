@@ -1,5 +1,6 @@
 import LeanRamseyCrashCourse2026._02_vdw
 set_option linter.style.emptyLine false
+set_option linter.style.longLine false
 
 /-- Brauer Base Case -/
 lemma lemma_brauer_base (k s : ℕ+) :
@@ -250,11 +251,11 @@ lemma lemma_brauer_step (k s r : ℕ+)
         dsimp [new_coloring]
         split_ifs <;> aesop
 
-      have h_final : (final_color : ℕ) = if (color_IH : ℕ) < (color_AP : ℕ) then (color_IH : ℕ) else (color_IH : ℕ) + 1 := by
+      have h_final : (final_color : ℕ) = if color_IH  < (color_AP : ℕ) then (color_IH : ℕ) else (color_IH : ℕ) + 1 := by
         dsimp [final_color]
         split_ifs <;> rfl
 
-      have hcraw_gt_zero : 0 < c_raw := (coloring ⟨⟨(s : ℕ) * (n_sd : ℕ) * (D : ℕ), h_craw_pos⟩, get_vdw_bound n_sd⟩).val.property
+      have hcraw_gt_zero : 0 < c_raw := (coloring ⟨⟨s * n_sd * D, h_craw_pos⟩, get_vdw_bound n_sd⟩).val.property
       have hAP_gt_zero : 0 < (color_AP : ℕ) := color_AP.val.property
 
       rw [h_align, h_final]
@@ -263,37 +264,37 @@ lemma lemma_brauer_step (k s r : ℕ+)
     · intro j
       ext
       apply Subtype.ext
-      change (coloring ⟨⟨(a : ℕ) + (j : ℕ) * (d : ℕ), by positivity⟩, h_ad j⟩ : ℕ) = (final_color : ℕ)
+      change (coloring ⟨⟨a  + j * d, by positivity⟩, h_ad j⟩ : ℕ) = (final_color : ℕ)
 
       have h_nad_pos : 0 < (a_IH : ℕ) + (j : ℕ) * (d_IH : ℕ) := by positivity
-      let n_ad : {n : ℕ+ // n ≤ B} := ⟨⟨(a_IH : ℕ) + (j : ℕ) * (d_IH : ℕ), h_nad_pos⟩, h_ad_IH j⟩
+      let n_ad : {n : ℕ+ // n ≤ B} := ⟨⟨a_IH + j * d_IH, h_nad_pos⟩, h_ad_IH j⟩
 
-      have h_craw_pos : 0 < (s : ℕ) * (n_ad : ℕ) * (D : ℕ) := by positivity
-      let c_raw := (coloring ⟨⟨(s : ℕ) * (n_ad : ℕ) * (D : ℕ), h_craw_pos⟩, get_vdw_bound n_ad⟩ : ℕ)
+      have h_craw_pos : 0 < s * n_ad * (D : ℕ) := by positivity
+      let c_raw := (coloring ⟨⟨s * n_ad * D, h_craw_pos⟩, get_vdw_bound n_ad⟩ : ℕ)
 
-      have h_align : (coloring ⟨⟨(a : ℕ) + (j : ℕ) * (d : ℕ), by positivity⟩, h_ad j⟩ : ℕ) = c_raw := by
+      have h_align : (coloring ⟨⟨a + j * d, by positivity⟩, h_ad j⟩ : ℕ) = c_raw := by
         congr
         dsimp [a, d]
         change (a_IH : ℕ) * (s : ℕ) * (D : ℕ) + (j : ℕ) * ((d_IH : ℕ) * (s : ℕ) * (D : ℕ)) = (s : ℕ) * ((a_IH : ℕ) + (j : ℕ) * (d_IH : ℕ)) * (D : ℕ)
         ring
 
-      have h_neq : c_raw ≠ (color_AP : ℕ) := by
+      have h_neq : c_raw ≠ color_AP := by
         intro contra
         apply h_case2 n_ad
         ext
         apply Subtype.ext
         exact contra
 
-      have h_squish : (color_IH : ℕ) = if c_raw < (color_AP : ℕ) then c_raw else c_raw - 1 := by
+      have h_squish : color_IH = if c_raw < color_AP then c_raw else c_raw - 1 := by
         rw [← h_color_ad j]
         dsimp [new_coloring, c_raw, n_ad]
         split_ifs <;> rfl
 
-      have h_final : (final_color : ℕ) = if (color_IH : ℕ) < (color_AP : ℕ) then (color_IH : ℕ) else (color_IH : ℕ) + 1 := by
+      have h_final : final_color = if color_IH < (color_AP : ℕ) then (color_IH : ℕ) else (color_IH : ℕ) + 1 := by
         dsimp [final_color]
         split_ifs <;> rfl
 
-      have hcraw_gt_zero : 0 < c_raw := (coloring ⟨⟨(s : ℕ) * (n_ad : ℕ) * (D : ℕ), h_craw_pos⟩, get_vdw_bound n_ad⟩).val.property
+      have hcraw_gt_zero : 0 < c_raw := (coloring ⟨⟨s * n_ad * D, h_craw_pos⟩, get_vdw_bound n_ad⟩).val.property
       have hAP_gt_zero : 0 < (color_AP : ℕ) := color_AP.val.property
 
       rw [h_align, h_final, h_squish]
@@ -309,15 +310,49 @@ theorem thm_brauer (k s r : ℕ+) :
       (color : {m : ℕ+ // m ≤ r}),
       coloring ⟨s * d, h_sd⟩ = color ∧
       ∀ (j : Fin k), coloring ⟨⟨a + (j : ℕ) * d, by positivity⟩, h_ad j⟩ = color := by
-
   induction' r using PNat.recOn with r IH
   · exact lemma_brauer_base k s
   · exact lemma_brauer_step k s r IH
 
 
 -- Brauer's Theorem (Infinitistic Statement)
-theorem thm_brauer_infinitistic (k s r : ℕ+) (coloring : ℕ+ → Fin r) :
-  ∃ (a d : ℕ+)
-    (color : Fin r),
-    coloring ⟨s * d, by positivity⟩ = color ∧
-    ∀ (j : Fin k), coloring ⟨a + (j : ℕ) * d, by positivity⟩ = color := by sorry
+theorem thm_inf_brauer (k s r : ℕ+) :
+  ∀ (coloring : ℕ → Fin r),
+  ∃ (a d : ℕ+) (color : Fin r),
+    coloring (s * d : ℕ) = color ∧
+    ∀ (j : Fin k), coloring (a + (j : ℕ) * d : ℕ) = color := by
+  intro coloring
+  obtain ⟨N, hN⟩ := thm_brauer k s r
+
+  let fin_coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r} :=
+    fun n =>
+      let color : ℕ := coloring n
+      have h_lt : color < (r : ℕ) := (coloring n).isLt
+
+      ⟨⟨color + 1, by positivity⟩, by
+      change color + 1 ≤ r
+      omega⟩
+
+  obtain ⟨a, d, h_sd, h_ad, fin_color, h_sd_color, h_ad_color⟩ := hN fin_coloring
+
+  let fc : ℕ := (fin_color : ℕ)
+  have h_le : fc ≤ (r : ℕ) := fin_color.property
+  have hr : 0 < (r : ℕ) := r.property
+
+  use a, d, ⟨fc - 1, by omega⟩
+
+  constructor
+  · apply Fin.ext
+    have h_eq : (fin_coloring ⟨s * d, h_sd⟩ : ℕ) = (fin_color : ℕ) := by
+      rw [h_sd_color]
+    dsimp [fin_coloring] at h_eq
+    simp_all
+    omega
+
+  · intro j
+    apply Fin.ext
+    have h_eq : (fin_coloring ⟨⟨a + (j : ℕ) * d, by positivity⟩, h_ad j⟩ : ℕ) = (fin_color : ℕ) := by
+      rw [h_ad_color j]
+    dsimp [fin_coloring] at h_eq
+    simp_all
+    omega
