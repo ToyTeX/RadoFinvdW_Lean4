@@ -9,7 +9,7 @@ import Mathlib.Tactic
 import Mathlib.Order.Disjoint
 import Mathlib.Order.Partition.Basic
 set_option linter.style.emptyLine false
-
+set_option linter.style.longLine false
 /-
 *CONVENTIONS*
 

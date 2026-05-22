@@ -73,9 +73,9 @@ def solves_linear_eqn_modular
   ∑ (i : Fin n), ((coeff i) * (x i)) ≡ 0 [ZMOD p]
 
 def solves_linear_eqn_modular_sum_equivelence
-{n : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ) (c : ℕ) :=
+{n : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ) (c : ℕ) (I : Set (Fin n)) :=
 0 ≡ ∑ (i : Fin n), ((coeff i) * (x i)) [ZMOD p] ∧
-∑ (i : Fin n), ((coeff i) * (x i)) ≡ c * ∑ (i : Fin n), (coeff i) [ZMOD p]
+∑ (i : Fin n), ((coeff i) * (x i)) ≡ (c : ℤ) * ∑ i ∈ I.toFinset, (coeff i) [ZMOD p]
 
  def modular_sum_final_result
  {n  : ℕ+} (coeff : Fin n → ℤ) (x : Fin n → ℤ) (p : ℕ ):=
@@ -258,6 +258,7 @@ theorem thm_pr_implies_subsum_zero
 
 
 
+
   have  I_not_empty :  I.Nonempty  := by
     obtain ⟨i_min, h_eq_m⟩ := padic
     use i_min
@@ -335,18 +336,66 @@ theorem thm_pr_implies_subsum_zero
 
   -- have results_for_linear : a1s′1 +...+ ans′n ≡ 0 modulo p := s orry
   have results_from_linear : solves_linear_eqn_modular coeff (NtoI S') (p) := by
-    sorry
+    unfold solves_linear_eqn_modular NtoI
+    unfold solves_linear_eqn NtoI at linear_proof
+
+    simp_all only [EuclideanDomain.mod_eq_zero, ge_iff_le, Finset.mem_Icc]
+
+    have h_eq : ∀ i, (S i : ℤ) = (S' i : ℤ) * (p : ℤ) ^ m := by aesop
+    have h_sum : (∑ i, coeff i * (S' i : ℤ)) * (p : ℤ) ^ m = 0 := by
+      rw [Finset.sum_mul]
+      apply Eq.trans _ linear_proof
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [mul_assoc, ← h_eq i]
+      simp_all only [Nat.cast_mul, Nat.cast_pow,
+      Set.mem_setOf_eq, gt_iff_lt, implies_true, Finset.mem_univ, fp, I, J]
+    aesop
   -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= s orry
-  have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := sorry
+
+  have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c I := by
+    unfold solves_linear_eqn_modular_sum_equivelence NtoI
+    unfold solves_linear_eqn NtoI at linear_proof
+    unfold solves_linear_eqn_modular NtoI at results_from_linear
+
+    constructor
+    · symm
+      aesop
+    · have I_m := I_modular
+      have J_m := J_modular
+      have h_partition : J = Iᶜ  := by
+        ext i
+        unfold I J
+        simp_all only [EuclideanDomain.mod_eq_zero, Nat.cast_mul, Nat.cast_pow, ge_iff_le,
+          Finset.mem_Icc, implies_true, gt_iff_lt, Set.mem_setOf_eq]
+        constructor
+        · aesop
+        · grind
+
+      have h_split : ∑ i, coeff i * (S' i : ℤ) = ∑ i ∈ I.toFinset, coeff i * (S' i : ℤ) + ∑ j ∈ J.toFinset, coeff j * (S' j : ℤ) := by
+        rw [← Finset.sum_union]
+        simp_all
+        · rw [Finset.disjoint_left]
+          intro x hx_I hx_J
+          unfold I at hx_I
+          unfold J at hx_J
+          simp_all
+
+      rw [h_split]
+
+      sorry
 
   -- have result2_from_I_J : ∑ (i: I), coeff i ≡ 0 (mod p) := s orry
-  have result2_from_I_J :   (modular_sum_final_result coeff (NtoI S')) p   := sorry
+  have result2_from_I_J :   (modular_sum_final_result coeff (NtoI S')) p := by
+    unfold modular_sum_final_result
+    unfold solves_linear_eqn_modular NtoI at results_from_linear
+    unfold solves_linear_eqn_modular_sum_equivelence at results1_from_I_J
 
+
+    sorry
 
   --have p_diveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, (a % p = 0) := s orry
   --have p_ndiveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := s orry
-
-
   sorry
 
 structure SplitDisjoint {n : ℕ+} (set : Finset <| Fin n) (f : Fin n → Prop) (univ_f : Fin n → Prop) where
@@ -464,6 +513,7 @@ lemma lemma_positive_linear_combo
 (h_sum : ∑ i ∈ I, coeff i = 0) (m : ℤ) (i : Fin (n : ℕ)) (hi : i ∈ I) :
 ∃ (lambda_seq : Fin (n : ℕ) → ℕ), -(coeff i) * m = ∑ j ∈ I, (lambda_seq j : ℤ) * coeff j := by
   sorry
+   -- ∀ i ∈ I, def s_i (j : ℤ) : ℤ := if j = i then -m else 0
   -- ∀ i ∈ I, def s_i (j : ℤ) : ℤ := if j = i then -m else 0
   -- How to do the summation to show sum with piecewise s_i is equal to - ma_{i_star}
   -- congr_arg (· + k) h      '''' with h as your hypothesis from previous line.
