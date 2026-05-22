@@ -546,5 +546,5 @@ theorem thm_subsum_zero_implies_pr
 
   --have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ k : ℕ+ | ∃ (i : I), c +  (t i) * d} ∪ {((⟨s,s_positive⟩ * d : ℕ+)}) (coloring) := sorry
 
-  obtain ⟨natural1 , natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k, by positivity⟩ s r coloring
+  obtain ⟨natural1, natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k, by positivity⟩ s r coloring
   sorry
