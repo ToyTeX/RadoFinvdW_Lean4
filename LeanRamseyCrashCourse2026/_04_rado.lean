@@ -537,15 +537,19 @@ theorem thm_subsum_zero_implies_pr
 
   let k := 1 + t i
 
-  --have positivity_of_k_s : (k : ℕ+)(s : ℕ+) := s orry
 
-  --have sd_pos (c d : ℕ+) : s * d >= 1 := s orry
+  obtain ⟨c , d, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k,by positivity⟩ s r coloring
 
-  --have cd_pos (c d : ℕ+) : ∀ (i : I), c +  (t i) * d >= 1 := s orry
+  let x : Fin n → ℕ+ := by
+    intro i
+    by_cases iInI : i ∈ I
+    · exact ⟨c+d * t i, by positivity⟩
+    · exact ⟨d * s ,by positivity⟩
 
-  --have set_positive : ∀ (c d : ℕ+), OfNat (Set ℕ+) ({ k : ℤ | ∃ (i : I), c +  (t i) * d} ∪ {(s * d : ℤ)}) := s orry
+  have InJiffnotInI : ∀ (i : Fin n), i ∈ J ↔ ¬ (i ∈ I) := by sorry
 
-  --have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ k : ℕ+ | ∃ (i : I), c +  (t i) * d} ∪ {((⟨s,s_positive⟩ * d : ℕ+)}) (coloring) := s orry
+  have xh : def_is_monochromatic x coloring :=sorry
 
-  obtain ⟨natural1, natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k, by positivity⟩ s r coloring
-  sorry
+  have xh2 :solves_linear_eqn coeff (NtoI x):= sorry
+
+  use x
