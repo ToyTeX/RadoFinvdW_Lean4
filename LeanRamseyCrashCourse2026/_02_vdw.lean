@@ -2,6 +2,7 @@ import LeanRamseyCrashCourse2026._01_defs
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Topology.Compactness.Compact
 /-- The infinitistic van der Waerden theorem -/
+
 theorem thm_inf_vdW
 (k r : ℕ+) :
 ∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
@@ -9,10 +10,46 @@ def_is_monochromatic (fun (i : Fin k) ↦
  ⟨a + (i : ℕ) * d, by positivity⟩) coloring  :=
 by
 intro coloring --coloring function
+classical
+let c : ℕ → {m : ℕ+ // m ≤ r} :=
+    fun n => coloring ⟨n + 1, by positivity⟩
+/- let fin_coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r} :=
+    fun n =>
+      let color : ℕ := coloring n
+      have h_lt : color < (r : ℕ) := (coloring n).isLt
+
+      ⟨⟨color + 1, by positivity⟩, by
+      change color + 1 ≤ r
+      omega⟩ -/
+
+--obtain ⟨a, d, hd, hmono⟩ :=
+ -- Combinatorics.exists_mono_homothetic_copy (S := (Finset.range r)) (C := coloring)
+--have hmono := Combinatorics.exists_mono_homothetic_copy (Finset.range k)
+--  (fun n => coloring ⟨n+1, Nat.succ_pos n⟩)
+
+
+  --Combinatorics.exists_mono_homothetic_copy (k) coloring
+--use what we just obtained in this theorem
+--use ⟨a + d, by omega⟩, ⟨d, hdpos⟩, c
+--intro i
+-- simp so we no longer have a bunch of finset stuff
+--simp_all only [PNat.mk_coe, Finset.mem_range, Order.lt_add_one_iff]
+-- these are equal by distributive and associatve property
+--have h_match : a + d + (i : ℕ) * d = d * ((i : ℕ) + 1) + a := by sorry
+-- h match turns d + i * d to (i + 1) * d and swaps the order of the terms using associativity
+--rw [h_match]
+-- apply hmono, given the colirg in the goal, there is some s ≤ k, that s is i + 1 in our coloring
+--apply hmono
+-- i is less then k by def of fin
+--exact i.is_lt
 sorry
+
+theorem thm_inf_vdW_old (k r : ℕ) : ∀ (coloring : ℕ → Fin r), ∃ (a d : ℕ+),
+def_is_monochromatic (fun (i : Fin k) ↦ (a + i * d : ℕ)) coloring := by
+intro coloring --coloring function
 --obtain from mathlib vdw
-/- obtain ⟨d, hdpos, a, c, hmono⟩ :=
-  Combinatorics.exists_mono_homothetic_copy (k) coloring
+obtain ⟨d, hdpos, a, c, hmono⟩ :=
+  Combinatorics.exists_mono_homothetic_copy (Finset.range (k+1)) coloring
 --use what we just obtained in this theorem
 use ⟨a + d, by omega⟩, ⟨d, hdpos⟩, c
 intro i
@@ -26,9 +63,6 @@ rw [h_match]
 apply hmono
 -- i is less then k by def of fin
 exact i.is_lt
- -/
-
-
 
 /- The infinitistic van der Waerden theorem implies the finitistic version.  We  prove this by
 contrdiction and a compactness argument using the language of filters -/
