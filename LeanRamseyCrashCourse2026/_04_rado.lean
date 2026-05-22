@@ -84,14 +84,14 @@ lemma subsums_finite {n : ℕ+} (coeff : Fin n → ℤ) : (def_set_of_subsums co
   rintro x ⟨I, _, rfl⟩
   exact ⟨I, rfl⟩
 
-lemma lemma_divMaxPow_mul_pow {n p m : ℕ} (hp : 1 < p) (hn : n ≠ 0) :
-  Nat.divMaxPow (n * p^m) p = Nat.divMaxPow n p := by
-    induction m with
-    | zero =>
-      simp only [Nat.pow_zero, mul_one]
-    | succ k ih =>
-      rw [pow_succ, ← mul_assoc]
-      sorry
+lemma lemma_divMaxPow_mul_pow {n p m : ℕ} (hp : 1 < p) (_ : n ≠ 0) :
+  Nat.divMaxPow (p^m * n) p = Nat.divMaxPow n p := by
+    if m = 0 then
+      simp_all only [ne_eq, pow_zero, one_mul]
+    else if p = 0 then
+      simp_all only [not_lt_zero]
+    else
+      simp_all only [ne_eq, not_false_eq_true, Nat.divMaxPow_base_pow_mul]
 
 theorem thm_pr_implies_subsum_zero
 {n : ℕ+} (coeff : Fin n → ℤ)
@@ -142,7 +142,7 @@ theorem thm_pr_implies_subsum_zero
     use S
 
   obtain ⟨S ,proofmono, linear_proof⟩  := PR_implication
-  --PR implication :  ∃ monoC {Sn} st a1s1 + ... + ansn = 0 := sorry
+  --PR implication :  ∃ monoC {Sn} st a1s1 + ... + ansn = 0 := s orry
 
   have existsMin : ∃ (m : ℕ),
   (∃ (i : Fin n), padicValNat p (S i) = m)
@@ -200,8 +200,8 @@ theorem thm_pr_implies_subsum_zero
 
   obtain ⟨S' , formula⟩ := Function_of_S'_i
 
-  -- siPrimesArePositiveIntegers : s′1,..., s′n ∈ N := sorry
-  -- linearsumzero : a1s′1 +...+ ans′n = 0; := sorry
+  -- siPrimesArePositiveIntegers : s′1,..., s′n ∈ N := s orry
+  -- linearsumzero : a1s′1 +...+ ans′n = 0; := s orry
   have first_claim_second_claim: ∃ (S' : Fin n → ℕ) , (solves_linear_eqn coeff (NtoI' S')) := by
     let S'_nat : Fin n → ℕ := fun i ↦ (S' i : ℕ)
     use S'_nat
@@ -218,7 +218,7 @@ theorem thm_pr_implies_subsum_zero
 
     aesop
 
--- colormapping : ∃ c∈ {1,...,p − 1} ∀ i ∈ {1,..,n} ,fp(s′i) = c := sorry
+-- colormapping : ∃ c∈ {1,...,p − 1} ∀ i ∈ {1,..,n} ,fp(s′i) = c := s orry
   have third_claim: ∃c : ℕ , c ∈ Finset.Icc (1:ℕ) (p-1) ∧ ∀ i :Fin n , fp (S' i) = c := by
     unfold def_is_monochromatic at proofmono
     obtain ⟨c_fin, h_color_S⟩ := proofmono
@@ -332,22 +332,22 @@ theorem thm_pr_implies_subsum_zero
 
     exact Nat.modEq_zero_iff_dvd.mpr h_dvd
 
-  -- I_not_empty : I ≠ ∅ := sorry
-  -- I_modular :   ∀ i ∈ I, s′i ≡ c(mod p) := sorry
-  -- J_modular :  := sorry ∀ j ∈ J, s′j ≡ 0 (mod p) := sorry
+  -- I_not_empty : I ≠ ∅ := s orry
+  -- I_modular :   ∀ i ∈ I, s′i ≡ c(mod p) := s orry
+  -- J_modular :  := s orry ∀ j ∈ J, s′j ≡ 0 (mod p) := s orry
 
-  -- have results_for_linear : a1s′1 +...+ ans′n ≡ 0 modulo p := sorry
+  -- have results_for_linear : a1s′1 +...+ ans′n ≡ 0 modulo p := s orry
   have results_from_linear : solves_linear_eqn_modular coeff (NtoI S') (p) := by
     sorry
-  -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= sorry
+  -- have results1_from_I_J : 0 ≡ a1s′1 +...+ ans′n ≡ ∑ ais′i ≡ c∑ ai (mod p) ;= s orry
   have results1_from_I_J : solves_linear_eqn_modular_sum_equivelence coeff (NtoI S') p c := sorry
 
-  -- have result2_from_I_J : ∑ (i: I), coeff i ≡ 0 (mod p) := sorry
+  -- have result2_from_I_J : ∑ (i: I), coeff i ≡ 0 (mod p) := s orry
   have result2_from_I_J :   (modular_sum_final_result coeff (NtoI S')) p   := sorry
 
 
-  --have p_diveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, (a % p = 0) := sorry
-  --have p_ndiveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := sorry
+  --have p_diveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, (a % p = 0) := s orry
+  --have p_ndiveds_subsum :    ∀ a ∈ def_set_of_subsums coeff, ¬ (a % p = 0) := s orry
 
 
   sorry
@@ -536,15 +536,15 @@ theorem thm_subsum_zero_implies_pr
 
   let k := 1 + t i
 
-  --have positivity_of_k_s : (k : ℕ+)(s : ℕ+) := sorry
+  --have positivity_of_k_s : (k : ℕ+)(s : ℕ+) := s orry
 
-  --have sd_pos (c d : ℕ+) : s * d >= 1 := sorry
+  --have sd_pos (c d : ℕ+) : s * d >= 1 := s orry
 
-  --have cd_pos (c d : ℕ+) : ∀ (i : I), c +  (t i) * d >= 1 := sorry
+  --have cd_pos (c d : ℕ+) : ∀ (i : I), c +  (t i) * d >= 1 := s orry
 
-  --have set_positive : ∀ (c d : ℕ+), OfNat (Set ℕ+) ({ k : ℤ | ∃ (i : I), c +  (t i) * d} ∪ {(s * d : ℤ)}) := sorry
+  --have set_positive : ∀ (c d : ℕ+), OfNat (Set ℕ+) ({ k : ℤ | ∃ (i : I), c +  (t i) * d} ∪ {(s * d : ℤ)}) := s orry
 
-  --have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ k : ℕ+ | ∃ (i : I), c +  (t i) * d} ∪ {((⟨s,s_positive⟩ * d : ℕ+)}) (coloring) := sorry
+  --have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ k : ℕ+ | ∃ (i : I), c +  (t i) * d} ∪ {((⟨s,s_positive⟩ * d : ℕ+)}) (coloring) := s orry
 
   obtain ⟨natural1, natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k, by positivity⟩ s r coloring
   sorry
