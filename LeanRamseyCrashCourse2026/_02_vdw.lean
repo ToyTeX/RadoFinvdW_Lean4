@@ -3,15 +3,16 @@ import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Topology.Compactness.Compact
 /-- The infinitistic van der Waerden theorem -/
 theorem thm_inf_vdW
-(k r : ℕ) :
-∀ (coloring : ℕ → Fin r), ∃ (a d : ℕ+),
+(k r : ℕ+) :
+∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
 def_is_monochromatic (fun (i : Fin k) ↦
- (a + i * d : ℕ)) coloring :=
+ ⟨a + (i : ℕ) * d, by positivity⟩) coloring  :=
 by
 intro coloring --coloring function
+sorry
 --obtain from mathlib vdw
-obtain ⟨d, hdpos, a, c, hmono⟩ :=
-  Combinatorics.exists_mono_homothetic_copy (Finset.range (k+1)) coloring
+/- obtain ⟨d, hdpos, a, c, hmono⟩ :=
+  Combinatorics.exists_mono_homothetic_copy (k) coloring
 --use what we just obtained in this theorem
 use ⟨a + d, by omega⟩, ⟨d, hdpos⟩, c
 intro i
@@ -25,7 +26,7 @@ rw [h_match]
 apply hmono
 -- i is less then k by def of fin
 exact i.is_lt
-
+ -/
 
 
 
@@ -71,7 +72,7 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
   by_contra h
   push Not at h
-  have inf_vdW := thm_inf_vdW k r
+  --have inf_vdW := thm_inf_vdW k r
   have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ → Fin r), ∀ (a d : ℕ+),
    ∀ (i : Fin r), ∃  (j : Fin k), coloring (a + j * d) ≠ i := by
     simp_all only [ne_eq]
