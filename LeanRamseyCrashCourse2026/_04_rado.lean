@@ -377,14 +377,14 @@ def true_for_finset {n : ℕ+} (set: Finset <| Fin n) : ∀ x ∈ set, (fun x �
   simp_all only
 
 lemma lemma_subsum_zero_implies_one_positive
-  {n : ℕ+} (finite_seq_coeff : ( (Fin n) → ℤ) )
-  (h_sum : ∑ i : Fin (n : ℕ), finite_seq_coeff i = 0)
-  (h_not_all_zero : ∃ i : Fin (n : ℕ), finite_seq_coeff i ≠ 0) :
-  (∃ i : Fin (n : ℕ), finite_seq_coeff i > 0) := by
+  {n : ℕ+} {set: Finset <| Fin n} (finite_seq_coeff : ( (Fin n) → ℤ) )
+  (h_sum : ∑ i ∈ set, finite_seq_coeff i = 0)
+  (h_not_all_zero : ∃ i ∈ set, finite_seq_coeff i ≠ 0) :
+  (∃ i ∈ set, finite_seq_coeff i > 0) := by
     -- This proof follows by intimidation (and verification)
     by_contra h_contra
     push Not at h_contra
-    let all_outputs := (Finset.univ : (Finset <| Fin n))
+    let all_outputs := (set : (Finset <| Fin n))
     let ⟨gt_zero, le_zero, gt_le_0_disj, gt_le_0_union, gt_promise, le_promise⟩ :=
       lemma_binary_partition (true_for_finset all_outputs) <| fun x ↦ finite_seq_coeff x > 0
     let ⟨eq_zero, lt_zero, lt_eq_0_disj, lt_eq_0_union, eq_promise, lt_promise⟩ :=
@@ -393,7 +393,9 @@ lemma lemma_subsum_zero_implies_one_positive
     have equal_subsets: (∑ (i ∈ all_outputs), finite_seq_coeff i) =
       (∑ (i ∈ gt_zero ∪ eq_zero ∪ lt_zero), finite_seq_coeff i)
     := by
-      grind => ac
+      subst gt_le_0_union lt_eq_0_union
+      simp_all only [gt_iff_lt, implies_true, and_true, Finset.mem_union, true_or, not_false_eq_true, or_true,
+        Finset.disjoint_union_right, not_lt, and_self, ne_eq, Finset.union_assoc, all_outputs]
 
     have expand_subsets_over_sum: (∑ (i ∈ gt_zero ∪ eq_zero ∪ lt_zero), finite_seq_coeff i) =
       (∑ (i ∈ gt_zero), finite_seq_coeff i + ∑ (i ∈ eq_zero), finite_seq_coeff i +
@@ -410,7 +412,7 @@ lemma lemma_subsum_zero_implies_one_positive
         add_zero]
 
     have set_gt_zero_is_empty : gt_zero = ∅ := by
-      grind only [← Finset.notMem_empty]
+      grind only [← Finset.notMem_empty, = Finset.mem_union]
 
     have sum_gt_zero_is_zero : ∑ (i ∈ ∅), finite_seq_coeff i = 0 := Finset.sum_empty
 
@@ -425,29 +427,29 @@ lemma lemma_subsum_zero_implies_one_positive
       simp_all only [ne_eq, add_zero, zero_add, Finset.sum_const_zero, Finset.sum_empty,
         Finset.mem_union, gt_iff_lt, not_lt, implies_true, Finset.notMem_empty, IsEmpty.forall_iff,
         Finset.empty_union,Finset.disjoint_union_right, Finset.disjoint_empty_left, and_self,
-        Finset.mem_univ, true_and, all_outputs]
+        all_outputs]
 
-    have lt_zero_not_zero : (∃ i, finite_seq_coeff i ≠ 0) →
+    have lt_zero_not_zero : (∃ i ∈ set, finite_seq_coeff i ≠ 0) →
       (∃ i ∈ lt_zero, finite_seq_coeff i ≠ 0)
     := by
       intro a
       subst lt_eq_0_union set_gt_zero_is_empty
       simp_all only [ne_eq, add_zero, Finset.mem_union, or_true, zero_add, true_or, and_true,
         gt_iff_lt, not_false_eq_true, implies_true, Finset.sum_const_zero, Finset.sum_empty,
-        not_lt, and_self, forall_const, Finset.notMem_empty, IsEmpty.forall_iff,
+        not_lt, and_self, Finset.notMem_empty, IsEmpty.forall_iff,
         Finset.empty_union, Finset.disjoint_union_right,
         Finset.disjoint_empty_left, all_outputs]
-      simp_all only
+      subst gt_le_0_union
+      simp_all only [Finset.mem_union, implies_true, forall_exists_index]
       obtain ⟨w, h⟩ := a
-      obtain ⟨w_1, h_1⟩ := h_right_promise_all_outputs
-      obtain ⟨left, right⟩ := h_1
+      obtain ⟨left, right⟩ := h
       cases left with
-      | inl h_1 => simp_all only [not_true_eq_false]
-      | inr h_2 =>
+      | inl h => simp_all only [not_true_eq_false]
+      | inr h_1 =>
         simp_all only [not_false_eq_true]
         apply Exists.intro
         · apply And.intro
-          · exact h_2
+          · exact h_1
           · simp_all only [not_false_eq_true]
 
     apply lt_zero_not_zero at h_not_all_zero
@@ -474,25 +476,39 @@ lemma max_value
 theorem thm_subsum_zero_implies_pr
 {n : ℕ+} (coeff : Fin n → ℤ)
 (h_zero_subsum : (0 : ℤ) ∈ def_set_of_subsums coeff) :
-def_PR coeff := by
+  def_PR coeff
+:= by
   unfold def_PR
   intro r coloring
-
-
-  --unfold def_set_of_subsums at h_zero_subsum
-
+  unfold def_set_of_subsums at h_zero_subsum
   obtain ⟨I,I_none_empty,I_subsum⟩ :=  h_zero_subsum
 
-  have assumption_from_Th19 : ∃ (i' : I), (coeff i'≥ 1)  := by sorry
+  have assumption_from_Th19 : ∃ (i' : I), (coeff i' ≥ 1) := by
+    have rev := I_subsum
+    symm at rev
+    let v := lemma_subsum_zero_implies_one_positive coeff rev (by sorry)
+    simp_all only [ge_iff_le, Subtype.exists, exists_prop]
+    obtain ⟨w, h⟩ := v
+    obtain ⟨left, right⟩ := h
+    simp_all only [gt_iff_lt]
+    apply Exists.intro
+    · apply And.intro
+      on_goal 2 => { exact right}
+      · simp_all only
 
   obtain ⟨i',hi'⟩ := assumption_from_Th19
 
   let  s := coeff i'
   -- this s = is ai*+
 
-  let s : ℕ+ := by aesop
+  let s : ℕ+ := by
+    simp_all only [ge_iff_le]
+    obtain ⟨val, property⟩ := i'
+    simp_all only
+    exact n
 
-  have s_positive : (1 ≤ s) := by sorry
+  have s_positive : (1 ≤ s) := by
+    simp_all only [SetLike.eta, PNat.one_le, s]
 
   -- have s ≥ 1
 
@@ -500,7 +516,8 @@ def_PR coeff := by
 
   let aJ := ∑ (j : J), (coeff j)
 
-  have assumption_from_Th20 : ∃ (t : Fin n → ℕ) ,(-s * aJ = ∑ (i ∈ I), (t i) *(coeff i)) := sorry
+  have assumption_from_Th20 : ∃ (t : Fin n → ℕ) ,(-s * aJ = ∑ (i ∈ I), (t i) *(coeff i)) := by
+    sorry
 
   obtain ⟨t,ht⟩ := assumption_from_Th20
 
@@ -528,14 +545,5 @@ def_PR coeff := by
 
   --have Th10_set_results : ∃ (c d : ℕ+ ), def_is_monochromatic_set ({ k : ℕ+ | ∃ (i : I), c +  (t i) * d} ∪ {((⟨s,s_positive⟩ * d : ℕ+)}) (coloring) := sorry
 
-  obtain ⟨natural1 , natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k,by positivity⟩ s r coloring
-
-  --def x : Fin n → ℕ+ := fun (i : Fin n) ↦ SOMETHING
-
-  --have x is monochromatic
-
-  -- use x
-  -- use x is monochromatic
-  -- exact after_results natural1 natural2?
-
+  obtain ⟨natural1 , natural2, seq, colorying,foreverseqcolorying⟩ := thm_brauer_infinitistic ⟨k, by positivity⟩ s r coloring
   sorry
