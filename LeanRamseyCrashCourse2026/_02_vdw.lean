@@ -72,15 +72,17 @@ contrdiction and a compactness argument using the language of filters -/
 section
 -- variable (r : ℕ+)
 
-local instance : TopologicalSpace ℕ+ := by
-  sorry
+local instance : TopologicalSpace ℕ+ := ⊥
 
 local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
 
 def X (r : ℕ+) := ℕ+ → {m : ℕ+ // m ≤ r}
 
-local instance : TopologicalSpace (X r) := by
-  sorry
+local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
+
+
+local instance : TopologicalSpace (X r) := ⊥
+
 
 -- Lemma for convergence...
 lemma lemma_convergence_in_seq_space {r : ℕ+}
@@ -88,10 +90,7 @@ lemma lemma_convergence_in_seq_space {r : ℕ+}
     {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
     (map : MapClusterPt x (Filter.atTop : Filter ℕ+) gp) :
     ∀ M : ℕ+, ∃ N ≥ M, ∀ m : ℕ+, m ≤ M → x m = gp N m := by
-  -- proof here
-   ---have hcompact := by
-   -- exact IsCompact.exists_mapClusterPt (map)
-  sorry
+       sorry
 
 end
 
@@ -120,7 +119,7 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     have g : ∀ (N : ℕ+), ∃ gn :ℕ+ → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
     gn i = (chooser N) i := by
       intro N
-      simp_all only [ne_eq, not_exists, Subtype.forall, chooser]
+      simp_all only [not_exists, Subtype.forall, chooser]
       apply Exists.intro
       · intro a b
         sorry
@@ -187,8 +186,7 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     rw[Nprop2]
     rw[gn_property]
     exact hmon
-  -- filepath: /_02_vdw.lean
--- ...existing code...
+
   rcases neg_inf_vdW with ⟨k0, r0, coloring0, hnoMono⟩
   rcases inf_vdW k0 r0 coloring0 with ⟨a0, d0, hmono⟩
   exact hnoMono a0 d0 hmono
