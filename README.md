@@ -1,13 +1,7 @@
-# LeanRamseyCrashCourse2026
+# Rado's Theorem and Finitary Van der Waerden's Theorem Formalization Progress
 
-## GitHub configuration
 
-To set up your new GitHub repository, follow these steps:
 
-* Under your repository name, click **Settings**.
-* In the **Actions** section of the sidebar, click "General".
-* Check the box **Allow GitHub Actions to create and approve pull requests**.
-* Click the **Pages** section of the settings sidebar.
-* In the **Source** dropdown menu, select "GitHub Actions".
+**Rado's Theorem** in its single equation incarnation guarantees that any finite coloring of the natural numbers admits a monochromatic solution for a linear homogeneous equation in finite variables. At the higher dimensional level, it unifies both Schur's Theorem on the existence of a monochromatic solution x + y = z for a finite coloring of the positive integers and **Van der Waerden's Theorem (vdW)** on the existence of arbitrarily long monochromatic arithmetic progressions (also known as Infinitary vdW). Infinitary vdW is deduced from 'Hales-Jewett.lean`, but Rado's Theorem and its various dependencies remain unformalized.    Applying the 'Filter' structures of Mathlib in a compactness argument, we make progress towards the 'TODO' of deriving finitary from Infinitary vdW. The formalization of 'thm\_finitistic\_vdW' represents one of several advancements in our broader blueprint for Rado's Theorem. 
 
-After following the steps above, you can remove this section from the README file.
+This repository represents continued work from the Ramsey Theory and Lean program hosted at UMass Lowell in May 2026, supported by NSF Award No. 2418589.  We acknowledge the contributions of participating students in the Mathematics and Computer Science departments and mentor Prof. Daniel Glasscock.   
