@@ -1,8 +1,12 @@
-# Rado's Theorem and Finitary Van der Waerden's Theorem Formalization Progress
+# Finitary Van der Waerden's Theorem Formalization
 
-
-
-**Rado's Theorem** in its single equation incarnation guarantees that any finite coloring of the natural numbers admits a monochromatic solution for a linear homogeneous equation in finite variables. At the higher dimensional level, it unifies both Schur's Theorem on the existence of a monochromatic solution x + y = z for a finite coloring of the positive integers and **Van der Waerden's Theorem (vdW)** on the existence of arbitrarily long monochromatic arithmetic progressions (also known as Infinitary vdW). Infinitary vdW is deduced from 'Hales-Jewett.lean`, but Rado's Theorem and its various dependencies remain unformalized.    Applying the 'Filter' structures of Mathlib in a compactness argument, we make progress towards the 'TODO' of deriving finitary from Infinitary vdW. The formalization of 'thm\_finitistic\_vdW' represents one of several advancements in our broader blueprint for Rado's Theorem. 
+ **Van der Waerden's Theorem (vdW)** guarantees the existence of monochromatic arithmetic progressions (APs) over any finite coloring of the integers.  The theorem has both *infinitary* and *finitary* formulations and serves as a dependency for several major results in Ramsey Theory. The infinitary version guarantees the existence of arbitrarily long monochromatic APs over N+ and is deduced as a corollary in [Hales-Jewett.lean](https://github.com/leanprover-community/mathlib4/blob/fdeb93c1dc8f70bbe8a2aec134896d56e6af739e/Mathlib/Combinatorics/HalesJewett.lean).  Here, we resolve the remaining TODO of formalizing finitary vdW.  That is, we apply a compactness argument to prove the existence of a monochromatic AP of length k over a coloring of a finite segment of the positive integers [1, N].  
 
 ## Acknowledgements
 This repository represents continued work from the Ramsey Theory and Lean program hosted at UMass Lowell in May 2026, supported by NSF Award No. 2418589.  We thank Daniel Glasscock for his mentorship, and Lauren Detmold and Angelina Blahodatna for their additional guidance and contributions.    
+
+## Background
+- I.B. Leader, *Ramsey Theory* Notes pp 4 -6, [https://www.dpmms.cam.ac.uk/~par31/notes/ramsey.pdf](https://www.dpmms.cam.ac.uk/~par31/notes/ramsey.pdf).
+- Richard G. Swan, *Van der Waerden’s Theorem on Arithmetic Progressions* Expository Notes, [https://www.math.uchicago.edu/~swan/expo/vdW.pdf](http://www.math.uchicago.edu/~swan/expo/vdW.pdf).
+- Veselin Jungic, *Introduction to Ramsey Theory: Lecture notes for undergraduate course* Pretext Book, [https://opentext.uleth.ca/Ramsey/book-1.html](https://opentext.uleth.ca/Ramsey/book-1.html).  
+  
