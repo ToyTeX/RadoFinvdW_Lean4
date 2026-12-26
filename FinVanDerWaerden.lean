@@ -54,7 +54,7 @@ local instance : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
 
 -- Lemma for convergence.
 -- Since x is a cluster point, gp N lands in that neighbourhood for arbitrarily large N.
-lemma exists_mapClusterPt {r : ℕ+}
+lemma mapClusterPt_in_seq_space {r : ℕ+}
     (gp : ℕ+ → (ℕ+ → {m : ℕ+ // m ≤ r}))
     {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
     (map : MapClusterPt x (Filter.atTop : Filter ℕ+) gp) :
@@ -118,7 +118,7 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
       (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
         (f := Filter.atTop) (u := gChooser) (by simp)
     have lemma_convergence :=
-    exists_mapClusterPt (gp := gChooser) (x := coloring) (map := map)
+    mapClusterPt_in_seq_space (gp := gChooser) (x := coloring) (map := map)
     refine ⟨k, r, coloring, ?_⟩
     intro a d
     unfold IsMonochromatic
