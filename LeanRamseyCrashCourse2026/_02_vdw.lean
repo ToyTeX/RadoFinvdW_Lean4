@@ -111,19 +111,18 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
       apply Subtype.ext
       apply Subtype.ext
       exact congrArg Fin.val h
-
+    haveI : CompactSpace {m : ℕ+ // m ≤ r} := inferInstance
+    haveI : CompactSpace (ℕ+ → {m : ℕ+ // m ≤ r}) := inferInstance
+    obtain ⟨coloring, -, map⟩ :=
+      (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
+        (f := Filter.atTop) (u := gchooser) (by simp)
     have lemma_convergence :=
     lemma_convergence_in_seq_space (gp := gchooser) (x := coloring) (map := map)
-    use coloring
+    refine ⟨k, r, coloring, ?_⟩
     intro a d
     unfold def_is_monochromatic
     push Not
     intro color
-    -- specialize lemma_convergence ⟨ (a + (Fin.last k : ℕ) * d), by positivity⟩
-    -- obtain ⟨N, N_prop1, Nprop2⟩ := lemma_convergence
-    -- have fm_gm : ∀ m : ℕ+, m ≤ ⟨a + (Fin.last k : ℕ), by positivity⟩ → coloring m = gchooser N m := by
-    --   intro m hm
-    --   exact Nprop2 m hm
     let n0 : ℕ+ := ⟨a + (Fin.last k : ℕ) * d, by positivity⟩
     specialize lemma_convergence n0
     obtain ⟨N, N_prop1, Nprop2⟩ := lemma_convergence
@@ -134,21 +133,25 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     push Not at chooser_property
     have h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ) := by
       intro j
-      have h_le : a + (j : ℕ) * d ≤ a + (Fin.last k : ℕ) * d := by sorry
-      sorry
+      -- We need to show that (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ N
+      have h_le : (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (n0 : ℕ) := by
+        refine Nat.add_le_add_left (Nat.mul_le_mul_right _ ?_) _
+        rw [Fin.val_last]
+        exact j.is_lt.le
+      exact h_le.trans ((PNat.coe_le_coe _ _).2 N_prop1)
     specialize chooser_property N a d h_ad color
     obtain ⟨i, hmon⟩ := chooser_property
-
     use i
-    have h_pos : (a : ℕ) + (i : ℕ) * (d : ℕ) > 0 := by positivity
-    have  is_int := ((a : ℕ) + (i : ℕ) * (d : ℕ) : ℕ)
-    specialize gn_property N ⟨⟨(a : ℕ) + (i : ℕ) * (d : ℕ), by positivity⟩, by aesop⟩
-    have leqn0 : (a : ℕ) + (i : ℕ) * (d : ℕ) ≤  n0 := by sorry
-    specialize Nprop2 ⟨(a : ℕ) + (i : ℕ) * (d : ℕ), by positivity⟩ leqn0
-    rw[Nprop2]
-    rw[gn_property]
-    exact hmon
-
+    let p : ℕ+ := ⟨(a : ℕ) + (i : ℕ) * (d : ℕ), by positivity⟩
+    have hp : p ≤ n0 := by
+      refine (PNat.coe_le_coe _ _).1 (Nat.add_le_add_left (Nat.mul_le_mul_right _ ?_) _)
+      rw [Fin.val_last]
+      exact i.is_lt.le
+    -- g(p) = g_N(p) = f_N(p)
+    have heq : coloring p = chooser N ⟨p, h_ad i⟩ :=
+      (Nprop2 p hp).trans (gn_property N ⟨p, h_ad i⟩)
+    intro hcol
+    exact hmon (heq.symm.trans hcol)
   rcases neg_inf_vdW with ⟨k0, r0, coloring0, hnoMono⟩
   rcases inf_vdW k0 r0 coloring0 with ⟨a0, d0, hmono⟩
   exact hnoMono a0 d0 hmono
