@@ -85,9 +85,13 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     use r
     let chooser := fun N ↦ Classical.choose (h N)
     have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
-    (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
-    def_is_monochromatic (fun (j : Fin k) ↦
-      ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by sorry
+        (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
+        def_is_monochromatic (fun (j : Fin k) ↦
+          ⟨⟨a + (j : ℕ) * (d : ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by
+      intro N ⟨a, d, h_ad, hmono⟩
+      exact Classical.choose_spec (h N) a d h_ad hmono
+
+
     have g : ∀ (N : ℕ+), ∃ gn :ℕ+ → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
     gn i = (chooser N) i := by
       intro N
