@@ -3,14 +3,29 @@ Copyright (c) 2026 Stephanie Atherton. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stephanie Atherton . . .
 -/
+ module
 
-import LeanRamseyCrashCourse2026._01_defs
+import Mathlib.Data.PNat.Basic
+import Mathlib.Algebra.BigOperators.Finprod
+import Mathlib.Data.Nat.MaxPowDiv
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Tactic.Linarith
+import Mathlib.Data.Finset.Basic
+import Mathlib.Tactic.Subsingleton
+import Mathlib.Tactic
+import Mathlib.Order.Disjoint
+import Mathlib.Order.Partition.Basic
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.PNat.Interval
 import Mathlib.Topology.Compactness.Compact
 
 
 /-- The infinitistic van der Waerden theorem -/
+def def_is_monochromatic
+{α β : Type} {n : Nat}
+(x : Fin n → α) (coloring : α → β) : Prop :=
+∃ (color : β), ∀ (i : Fin n), coloring (x i) = color
+
 theorem thm_inf_vdW
 (k r : ℕ+) :
 ∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
