@@ -5,12 +5,6 @@ Authors: Stephanie Atherton . . .
 -/
  module
 
-import Mathlib.Data.PNat.Basic
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Data.Nat.MaxPowDiv
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic.Subsingleton
 import Mathlib.Tactic
 import Mathlib.Order.Disjoint
@@ -19,7 +13,7 @@ import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.PNat.Interval
 import Mathlib.Topology.Compactness.Compact
 
-/-- The infinitistic van der Waerden theorem -/
+-- The infinitistic van der Waerden theorem
 def IsMonochromatic
 {α β : Type} {n : Nat}
 (x : Fin n → α) (coloring : α → β) : Prop :=
