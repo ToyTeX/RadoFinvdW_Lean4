@@ -94,11 +94,11 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
       refine ⟨fun n => if hn : n ≤ N then chooser N ⟨n, hn⟩ else ⟨1, PNat.one_le r⟩,
         fun i => ?_⟩
       exact dif_pos i.2
-
-    let gchooser := fun N ↦  Classical.choose (g N)
-    have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
-        intro i
-        sorry
+    let gchooser := fun N ↦ Classical.choose (g N)
+    have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N
+     i = (chooser N) i := by
+      intro N i
+      exact Classical.choose_spec (g N) i
 -- The space of colorings is compact (true by Tychonoff's theorem).
 -- We now use the compactness of the space of colorings to extract a cluster point of the sequence gchooser.
     letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
