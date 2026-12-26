@@ -86,7 +86,6 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
 -- The space of colorings is compact (true by Tychonoff's theorem).
 -- We now use the compactness of the space of colorings to extract a cluster point of the sequence gchooser.
     letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
-    haveI : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
     haveI : Finite {m : ℕ+ // m ≤ r} := by
       apply Finite.of_injective
         (fun m : {m : ℕ+ // m ≤ r} =>
@@ -95,8 +94,6 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
       apply Subtype.ext
       apply Subtype.ext
       exact congrArg Fin.val h
-    haveI : CompactSpace {m : ℕ+ // m ≤ r} := inferInstance
-    haveI : CompactSpace (ℕ+ → {m : ℕ+ // m ≤ r}) := inferInstance
     obtain ⟨coloring, -, map⟩ :=
       (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
         (f := Filter.atTop) (u := gchooser) (by simp)
