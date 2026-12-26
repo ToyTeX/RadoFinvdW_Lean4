@@ -17,7 +17,7 @@ obtain ⟨e, he, b, c, hmono⟩ :=
     (fun n : ℕ => coloring ⟨n + 1, Nat.succ_pos n⟩)
 refine ⟨⟨b + 1, Nat.succ_pos b⟩, ⟨e, he⟩, c, fun i => ?_⟩
 refine (congrArg coloring (Subtype.ext ?_)).trans (hmono i (Finset.mem_range.2 i.is_lt))
-show b + 1 + (i : ℕ) * e = e * (i : ℕ) + b + 1
+change b + 1 + (i : ℕ) * e = e * (i : ℕ) + b + 1
 ring
 
 
@@ -27,20 +27,10 @@ contrdiction and a compactness argument using the language of filters -/
 
 
 section
--- variable (r : ℕ+)
-
-local instance : TopologicalSpace ℕ+ := ⊥
-
-local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
-
-def X (r : ℕ+) := ℕ+ → {m : ℕ+ // m ≤ r}
 
 local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
 
 local instance : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
-
-local instance : TopologicalSpace (X r) := ⊥
-
 
 -- Lemma for convergence.
 -- Since x is a cluster point, gp N lands in that neighbourhood for arbitrarily large N.
@@ -59,12 +49,6 @@ lemma lemma_convergence_in_seq_space {r : ℕ+}
   exact ⟨N, hN, fun m hm => (h m hm).symm⟩
 
 end
-
-
-
-
-
-
 
 /-- Finitistic VDW  with updated color function -/
 theorem thm_fin_vdW_v2 (k r : ℕ+) :
@@ -126,9 +110,6 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     let n0 : ℕ+ := ⟨a + (Fin.last k : ℕ) * d, by positivity⟩
     specialize lemma_convergence n0
     obtain ⟨N, N_prop1, Nprop2⟩ := lemma_convergence
-    have fm_gm : ∀ m : ℕ+, m ≤ n0 → coloring m = gchooser N m := by
-      intro m hm
-      exact Nprop2 m hm
     unfold def_is_monochromatic at chooser_property
     push Not at chooser_property
     have h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ) := by
