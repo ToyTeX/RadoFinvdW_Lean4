@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Stephanie Atherton. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Stephanie Atherton . . .
+-/
+
 import LeanRamseyCrashCourse2026._01_defs
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.PNat.Interval
