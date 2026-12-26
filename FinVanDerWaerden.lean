@@ -19,17 +19,16 @@ import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.PNat.Interval
 import Mathlib.Topology.Compactness.Compact
 
-
 /-- The infinitistic van der Waerden theorem -/
-def def_is_monochromatic
+def IsMonochromatic
 {α β : Type} {n : Nat}
 (x : Fin n → α) (coloring : α → β) : Prop :=
 ∃ (color : β), ∀ (i : Fin n), coloring (x i) = color
 
-theorem thm_inf_vdW
+theorem exists_monochromatic_progression
 (k r : ℕ+) :
 ∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
-def_is_monochromatic (fun (i : Fin k) ↦
+IsMonochromatic (fun (i : Fin k) ↦
  ⟨a + (i : ℕ) * d, by positivity⟩) coloring  :=
 by
 intro coloring --coloring function
@@ -55,7 +54,7 @@ local instance : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
 
 -- Lemma for convergence.
 -- Since x is a cluster point, gp N lands in that neighbourhood for arbitrarily large N.
-lemma lemma_convergence_in_seq_space {r : ℕ+}
+lemma exists_mapClusterPt {r : ℕ+}
     (gp : ℕ+ → (ℕ+ → {m : ℕ+ // m ≤ r}))
     {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
     (map : MapClusterPt x (Filter.atTop : Filter ℕ+) gp) :
@@ -72,24 +71,24 @@ lemma lemma_convergence_in_seq_space {r : ℕ+}
 end
 
 /-- Finitistic VDW  with updated color function -/
-theorem thm_fin_vdW_v2 (k r : ℕ+) :
+theorem exists_bound_monochromatic_progression (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}),
   ∃ (a d : ℕ+)
     (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
-  def_is_monochromatic (fun (j : Fin k) ↦
+  IsMonochromatic (fun (j : Fin k) ↦
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
   by_contra h
   push Not at h
   -- Assume the negation of the finitistic VDW theorem.
   -- This means that for every N, there exists a coloring of {n : ℕ+ // n ≤ N} with no monochromatic arithmetic progression of length k.
-  have inf_vdW := thm_inf_vdW
+  have inf_vdW := exists_monochromatic_progression
   have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∀ (a d : ℕ+),
-   Not (def_is_monochromatic (fun (i : Fin k) ↦
+   Not (IsMonochromatic (fun (i : Fin k) ↦
    ⟨a + (i : ℕ) * d, by positivity⟩) coloring) := by
     let chooser := fun N ↦ Classical.choose (h N)
     have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
         (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
-        def_is_monochromatic (fun (j : Fin k) ↦
+        IsMonochromatic (fun (j : Fin k) ↦
           ⟨⟨a + (j : ℕ) * (d : ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by
       intro N ⟨a, d, h_ad, hmono⟩
       exact Classical.choose_spec (h N) a d h_ad hmono
@@ -99,13 +98,13 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
       refine ⟨fun n => if hn : n ≤ N then chooser N ⟨n, hn⟩ else ⟨1, PNat.one_le r⟩,
         fun i => ?_⟩
       exact dif_pos i.2
-    let gchooser := fun N ↦ Classical.choose (g N)
-    have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N
+    let gChooser := fun N ↦ Classical.choose (g N)
+    have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gChooser N
      i = (chooser N) i := by
       intro N i
       exact Classical.choose_spec (g N) i
 -- The space of colorings is compact (true by Tychonoff's theorem).
--- We now use the compactness of the space of colorings to extract a cluster point of the sequence gchooser.
+-- We now use the compactness of the space of colorings to extract a cluster point of the sequence gChooser.
     letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
     haveI : Finite {m : ℕ+ // m ≤ r} := by
       apply Finite.of_injective
@@ -117,18 +116,18 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
       exact congrArg Fin.val h
     obtain ⟨coloring, -, map⟩ :=
       (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
-        (f := Filter.atTop) (u := gchooser) (by simp)
+        (f := Filter.atTop) (u := gChooser) (by simp)
     have lemma_convergence :=
-    lemma_convergence_in_seq_space (gp := gchooser) (x := coloring) (map := map)
+    exists_mapClusterPt (gp := gChooser) (x := coloring) (map := map)
     refine ⟨k, r, coloring, ?_⟩
     intro a d
-    unfold def_is_monochromatic
+    unfold IsMonochromatic
     push Not
     intro color
     let n0 : ℕ+ := ⟨a + (Fin.last k : ℕ) * d, by positivity⟩
     specialize lemma_convergence n0
     obtain ⟨N, N_prop1, Nprop2⟩ := lemma_convergence
-    unfold def_is_monochromatic at chooser_property
+    unfold IsMonochromatic at chooser_property
     push Not at chooser_property
     have h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ) := by
       intro j
