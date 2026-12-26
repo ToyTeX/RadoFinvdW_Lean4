@@ -5,13 +5,32 @@ Authors: Stephanie Atherton . . .
 -/
  module
 
-import Mathlib.Tactic.Subsingleton
-import Mathlib.Tactic
-import Mathlib.Order.Disjoint
-import Mathlib.Order.Partition.Basic
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.PNat.Interval
+import Mathlib.Tactic
 import Mathlib.Topology.Compactness.Compact
+
+ /-!
+# The Finitary Van der Waerden's theorem
+
+We prove the finitary version of Van der Waerden's theorem using a compactness argument
+on the infinitary version. The infinitary version of Van der Waerden's theorem follows  as a
+corollary from the Hales-Jewett theorem.  Our compactness argument allows us to deduce the existence
+of finite monochromatic structures from the existence of infinite ones.
+
+## Main results
+
+* `Combinatorics.HalesJewett.exists_bound_monochromatic_progression`: The finitary Van der Waerden
+theorem guaranteeing a bound for monochromatic progressions.
+
+## Tags
+
+Ramsey theory, arithmetic progression
+
+### References
+
+* {url}`https://arxiv.org/abs/2603.25922`
+-/
 
 -- The infinitistic van der Waerden theorem
 def IsMonochromatic
@@ -25,7 +44,7 @@ theorem exists_monochromatic_progression
 IsMonochromatic (fun (i : Fin k) ↦
  ⟨a + (i : ℕ) * d, by positivity⟩) coloring  :=
 by
-intro coloring --coloring function
+intro coloring
 obtain ⟨e, he, b, c, hmono⟩ :=
   Combinatorics.exists_mono_homothetic_copy (Finset.range k)
     (fun n : ℕ => coloring ⟨n + 1, Nat.succ_pos n⟩)
@@ -73,8 +92,6 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
   by_contra h
   push Not at h
-  -- Assume the negation of the finitistic VDW theorem.
-  -- This means that for every N, there exists a coloring of {n : ℕ+ // n ≤ N} with no monochromatic arithmetic progression of length k.
   have inf_vdW := exists_monochromatic_progression
   have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∀ (a d : ℕ+),
    Not (IsMonochromatic (fun (i : Fin k) ↦
