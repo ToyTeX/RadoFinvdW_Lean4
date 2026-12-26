@@ -111,11 +111,6 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
       apply Subtype.ext
       apply Subtype.ext
       exact congrArg Fin.val h
-    haveI : CompactSpace {m : ℕ+ // m ≤ r} := inferInstance
-    haveI : CompactSpace (ℕ+ → {m : ℕ+ // m ≤ r}) := inferInstance
-    obtain ⟨coloring, -, map⟩ :=
-      (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
-        (f := Filter.atTop) (u := gchooser) (by simp)
 
     have lemma_convergence :=
     lemma_convergence_in_seq_space (gp := gchooser) (x := coloring) (map := map)
