@@ -1,7 +1,7 @@
-name = "LeanRamseyCrashCourse2026"
+name = "RadoFinvdWLean4"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["LeanRamseyCrashCourse2026"]
+defaultTargets = ["FinVanDerWaerden"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -15,4 +15,4 @@ scope = "leanprover-community"
 rev = "v4.29.1"
 
 [[lean_lib]]
-name = "LeanRamseyCrashCourse2026"
+name = "FinVanDerWaerden"
