@@ -81,8 +81,6 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
   have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∀ (a d : ℕ+),
    Not (def_is_monochromatic (fun (i : Fin k) ↦
    ⟨a + (i : ℕ) * d, by positivity⟩) coloring) := by
-    use k
-    use r
     let chooser := fun N ↦ Classical.choose (h N)
     have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
         (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
@@ -90,16 +88,13 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
           ⟨⟨a + (j : ℕ) * (d : ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by
       intro N ⟨a, d, h_ad, hmono⟩
       exact Classical.choose_spec (h N) a d h_ad hmono
-
-
-    have g : ∀ (N : ℕ+), ∃ gn :ℕ+ → {m : ℕ+ // m ≤ r}, ∀ (i : {n : ℕ+ // n ≤ N}),
-    gn i = (chooser N) i := by
+    have g : ∀ (N : ℕ+), ∃ gn : ℕ+ → {m : ℕ+ // m ≤ r},
+        ∀ (i : {n : ℕ+ // n ≤ N}), gn i = (chooser N) i := by
       intro N
-      simp_all only [not_exists, Subtype.forall, chooser]
-      apply Exists.intro
-      · intro a b
-        sorry
-      sorry
+      refine ⟨fun n => if hn : n ≤ N then chooser N ⟨n, hn⟩ else ⟨1, PNat.one_le r⟩,
+        fun i => ?_⟩
+      exact dif_pos i.2
+
     let gchooser := fun N ↦  Classical.choose (g N)
     have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
         intro i
