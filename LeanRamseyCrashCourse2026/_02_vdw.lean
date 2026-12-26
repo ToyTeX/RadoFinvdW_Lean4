@@ -1,8 +1,10 @@
 import LeanRamseyCrashCourse2026._01_defs
 import Mathlib.Combinatorics.HalesJewett
+import Mathlib.Data.PNat.Interval
 import Mathlib.Topology.Compactness.Compact
-/-- The infinitistic van der Waerden theorem -/
 
+
+/-- The infinitistic van der Waerden theorem -/
 theorem thm_inf_vdW
 (k r : ℕ+) :
 ∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
@@ -10,59 +12,14 @@ def_is_monochromatic (fun (i : Fin k) ↦
  ⟨a + (i : ℕ) * d, by positivity⟩) coloring  :=
 by
 intro coloring --coloring function
-classical
-let c : ℕ → {m : ℕ+ // m ≤ r} :=
-    fun n => coloring ⟨n + 1, by positivity⟩
-/- let fin_coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r} :=
-    fun n =>
-      let color : ℕ := coloring n
-      have h_lt : color < (r : ℕ) := (coloring n).isLt
+obtain ⟨e, he, b, c, hmono⟩ :=
+  Combinatorics.exists_mono_homothetic_copy (Finset.range k)
+    (fun n : ℕ => coloring ⟨n + 1, Nat.succ_pos n⟩)
+refine ⟨⟨b + 1, Nat.succ_pos b⟩, ⟨e, he⟩, c, fun i => ?_⟩
+refine (congrArg coloring (Subtype.ext ?_)).trans (hmono i (Finset.mem_range.2 i.is_lt))
+show b + 1 + (i : ℕ) * e = e * (i : ℕ) + b + 1
+ring
 
-      ⟨⟨color + 1, by positivity⟩, by
-      change color + 1 ≤ r
-      omega⟩ -/
-
---obtain ⟨a, d, hd, hmono⟩ :=
- -- Combinatorics.exists_mono_homothetic_copy (S := (Finset.range r)) (C := coloring)
---have hmono := Combinatorics.exists_mono_homothetic_copy (Finset.range k)
---  (fun n => coloring ⟨n+1, Nat.succ_pos n⟩)
-
-
-  --Combinatorics.exists_mono_homothetic_copy (k) coloring
---use what we just obtained in this theorem
---use ⟨a + d, by omega⟩, ⟨d, hdpos⟩, c
---intro i
--- simp so we no longer have a bunch of finset stuff
---simp_all only [PNat.mk_coe, Finset.mem_range, Order.lt_add_one_iff]
--- these are equal by distributive and associatve property
---have h_match : a + d + (i : ℕ) * d = d * ((i : ℕ) + 1) + a := by sorry
--- h match turns d + i * d to (i + 1) * d and swaps the order of the terms using associativity
---rw [h_match]
--- apply hmono, given the colirg in the goal, there is some s ≤ k, that s is i + 1 in our coloring
---apply hmono
--- i is less then k by def of fin
---exact i.is_lt
-sorry
-
-theorem thm_inf_vdW_old (k r : ℕ) : ∀ (coloring : ℕ → Fin r), ∃ (a d : ℕ+),
-def_is_monochromatic (fun (i : Fin k) ↦ (a + i * d : ℕ)) coloring := by
-intro coloring --coloring function
---obtain from mathlib vdw
-obtain ⟨d, hdpos, a, c, hmono⟩ :=
-  Combinatorics.exists_mono_homothetic_copy (Finset.range (k+1)) coloring
---use what we just obtained in this theorem
-use ⟨a + d, by omega⟩, ⟨d, hdpos⟩, c
-intro i
--- simp so we no longer have a bunch of finset stuff
-simp_all only [PNat.mk_coe, Finset.mem_range, Order.lt_add_one_iff]
--- these are equal by distributive and associatve property
-have h_match : a + d + (i : ℕ) * d = d * ((i : ℕ) + 1) + a := by ring
--- h match turns d + i * d to (i + 1) * d and swaps the order of the terms using associativity
-rw [h_match]
--- apply hmono, given the colirg in the goal, there is some s ≤ k, that s is i + 1 in our coloring
-apply hmono
--- i is less then k by def of fin
-exact i.is_lt
 
 /- The infinitistic van der Waerden theorem implies the finitistic version.  We  prove this by
 contrdiction and a compactness argument using the language of filters -/
@@ -80,19 +37,32 @@ def X (r : ℕ+) := ℕ+ → {m : ℕ+ // m ≤ r}
 
 local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
 
+local instance : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
 
 local instance : TopologicalSpace (X r) := ⊥
 
 
--- Lemma for convergence...
+-- Lemma for convergence.
+-- Since x is a cluster point, gp N lands in that neighbourhood for arbitrarily large N.
 lemma lemma_convergence_in_seq_space {r : ℕ+}
     (gp : ℕ+ → (ℕ+ → {m : ℕ+ // m ≤ r}))
     {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
     (map : MapClusterPt x (Filter.atTop : Filter ℕ+) gp) :
     ∀ M : ℕ+, ∃ N ≥ M, ∀ m : ℕ+, m ≤ M → x m = gp N m := by
-       sorry
+  intro M
+  have hU : ∀ᶠ y in nhds x, ∀ m ∈ Set.Iic M, y m = x m := by
+    rw [Filter.eventually_all_finite (Set.finite_Iic M)]
+    intro m _
+    exact (continuous_apply m).continuousAt.preimage_mem_nhds
+      ((isOpen_discrete {x m}).mem_nhds rfl)
+  obtain ⟨N, hN, h⟩ := Filter.frequently_atTop.1 (map.frequently hU) M
+  exact ⟨N, hN, fun m hm => (h m hm).symm⟩
 
 end
+
+
+
+
 
 
 
@@ -105,6 +75,8 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
   by_contra h
   push Not at h
+  -- Assume the negation of the finitistic VDW theorem.
+  -- This means that for every N, there exists a coloring of {n : ℕ+ // n ≤ N} with no monochromatic arithmetic progression of length k.
   have inf_vdW := thm_inf_vdW
   have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∀ (a d : ℕ+),
    Not (def_is_monochromatic (fun (i : Fin k) ↦
@@ -128,28 +100,24 @@ theorem thm_fin_vdW_v2 (k r : ℕ+) :
     have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gchooser N i = (chooser N) i := by
         intro i
         sorry
-    let X := ℕ+ → {m : ℕ+ // m ≤ r}
-    let s := (Set.univ : Set X)
+-- The space of colorings is compact (true by Tychonoff's theorem).
+-- We now use the compactness of the space of colorings to extract a cluster point of the sequence gchooser.
     letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
-      --  infer_instance
-    letI : TopologicalSpace X := Pi.topologicalSpace
-      -- infer_instance
+    haveI : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
+    haveI : Finite {m : ℕ+ // m ≤ r} := by
+      apply Finite.of_injective
+        (fun m : {m : ℕ+ // m ≤ r} =>
+          (⟨(m.1 : ℕ), Nat.lt_succ_of_le m.2⟩ : Fin ((r : ℕ) + 1)))
+      intro a b h
+      apply Subtype.ext
+      apply Subtype.ext
+      exact congrArg Fin.val h
+    haveI : CompactSpace {m : ℕ+ // m ≤ r} := inferInstance
+    haveI : CompactSpace (ℕ+ → {m : ℕ+ // m ≤ r}) := inferInstance
+    obtain ⟨coloring, -, map⟩ :=
+      (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
+        (f := Filter.atTop) (u := gchooser) (by simp)
 
-    -- letI : CompactSpace {m : ℕ+ // m ≤ r} := by sorry
-      -- infer_instance
-
-    letI : CompactSpace X := by sorry
-      -- infer_instance
-
-    have compacts : IsCompact s := by sorry
-      -- simpa [s] using (isCompact_univ : IsCompact (Set.univ : Set X))
-
-    have filtermap :
-    Filter.map gchooser (Filter.atTop : Filter ℕ+) ≤ Filter.principal s := by
-      sorry
-    have existsclusterpt := IsCompact.exists_mapClusterPt (compacts) (filtermap)
-    obtain ⟨coloring, x_in_s, map⟩ := existsclusterpt
-      -- sorry
     have lemma_convergence :=
     lemma_convergence_in_seq_space (gp := gchooser) (x := coloring) (map := map)
     use coloring
