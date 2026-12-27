@@ -11,7 +11,7 @@ import Mathlib.Tactic
 import Mathlib.Topology.Compactness.Compact
 
 /-!
-# The Finitary Van der Waerden's theorem
+# Finitary Van der Waerden's theorem
 
 We prove the finitary version of Van der Waerden's theorem using a compactness argument
 on the infinitary version. The infinitary version of Van der Waerden's theorem follows  as a
@@ -20,8 +20,10 @@ of finite monochromatic structures from the existence of infinite ones.
 
 ## Main results
 
-* `Combinatorics.HalesJewett.exists_bound_monochromatic_progression`: The finitary Van der Waerden
+* `exists_bound_monochromatic_progression`: The finitary Van der Waerden
 theorem guaranteeing a bound for monochromatic progressions.
+* `exists_monochromatic_progression`: The combinatorial result guaranteeing
+the existence of a monochromatic arithmetic progression under a bounded coloring.
 
 ## Tags
 
@@ -40,15 +42,14 @@ def IsMonochromatic
 (x : Fin n → α) (coloring : α → β) : Prop :=
 ∃ (color : β), ∀ (i : Fin n), coloring (x i) = color
 
-/-- Predicate stating that there exists a monochromatic arithmetic progression of length `k`
-under a given `r`-bounded coloring. -/
-theorem exists_monochromatic_progression
-(k r : ℕ+) :
-∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
-/- The coloring is given, now we apply the combinatorial result to find a
+/-- There exists a monochromatic arithmetic progression of length `k`
+under a given `r`-bounded coloring. We apply this combinatorial result to find a
 monochromatic progression. An arithmetic progression is determined by its initial term `a` and
 common difference `d`. We verify that this progression is indeed monochromatic
 under the given coloring. -/
+theorem exists_monochromatic_progression
+(k r : ℕ+) :
+∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
 IsMonochromatic (fun (i : Fin k) ↦
  ⟨a + (i : ℕ) * d, by positivity⟩) coloring  :=
 by
@@ -72,10 +73,9 @@ local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
 
 local instance : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
 
-/-- If `x` is a cluster point of a
-sequence of colorings `gp`, then for every `M` there is `N ≥ M` such that `gp N` agrees with `x`
- on all positive integers up to `M`. We will apply this lemma to extract a convergent
- subsequence of colorings.  This is a key step in the compactness argument. -/
+/-- If `x` is a cluster point of a sequence of colorings `gp`, then for every `M` there is `N ≥ M`
+ such that `gp N` agrees with `x` on all positive integers up to `M`.
+ This is a key step in the compactness argument. -/
 lemma mapClusterPt_in_seq_space {r : ℕ+}
     (gp : ℕ+ → (ℕ+ → {m : ℕ+ // m ≤ r}))
     {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
@@ -130,9 +130,6 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
      i = (chooser N) i := by
       intro N i
       exact Classical.choose_spec (g N) i
-/- We now proceed to extract a cluster point of the sequence `gChooser` using the compactness of
-the space of colorings.  An application of Tychonoff's theorem guarantees the existence of
-such a cluster point.-/
     letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
     haveI : Finite {m : ℕ+ // m ≤ r} := by
       apply Finite.of_injective
@@ -145,6 +142,9 @@ such a cluster point.-/
     obtain ⟨coloring, -, map⟩ :=
       (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
         (f := Filter.atTop) (u := gChooser) (by simp)
+/- We now proceed to extract a cluster point of the sequence `gChooser` using the compactness of
+the space of colorings.  An application of Tychonoff's theorem guarantees the existence of
+such a cluster point.-/
     have lemma_convergence :=
     mapClusterPt_in_seq_space (gp := gChooser) (x := coloring) (map := map)
     refine ⟨k, r, coloring, ?_⟩
@@ -174,7 +174,7 @@ chosen to be larger than any such sum for j < k, and N ≥ n0.-/
       refine (PNat.coe_le_coe _ _).1 (Nat.add_le_add_left (Nat.mul_le_mul_right _ ?_) _)
       rw [Fin.val_last]
       exact i.is_lt.le
-/- We want to show that g(p) = g_N(p) = f_N(p) agree on the value at p.
+/- We want to show that `coloring p = gChooser N p = chooser N p` agree on the value at p.
 This follows from the definition of gChooser and the fact that p ≤ n0 ≤ N.-/
     have heq : coloring p = chooser N ⟨p, h_ad i⟩ :=
       (Nprop2 p hp).trans (gn_property N ⟨p, h_ad i⟩)
