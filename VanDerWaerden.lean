@@ -7,8 +7,9 @@ module
 
 public import Mathlib.Combinatorics.HalesJewett
 public import Mathlib.Data.PNat.Interval
-import Mathlib.Tactic
 public import Mathlib.Topology.Compactness.Compact
+
+import Mathlib.Tactic
 
 /-!
 # Van der Waerden's theorem
