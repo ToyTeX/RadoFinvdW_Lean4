@@ -25,7 +25,8 @@ the infinitary version.
  Hales-Jewett theorem.  In the infinitary version, one considers the map `(ι → S) → M` sending `v`
 to `∑ i : ι, v i`, which sends a combinatorial line to a homothetic copy of `S`.
 Whenever a commutative monoid `M` is finitely colored and `S` is a finite
-subset, there exists a monochromatic homothetic copy of `S`.  Our
+subset, there exists a monochromatic homothetic copy of `S`. See the proof of 
+`Combinatorics.exists_mono_homothetic_copy` in `HalesJewett.lean` for details. Our
 `exists_monochromatic_progression` theorem is a specific instance of this result applied to
  arithmetic progressions.
 
