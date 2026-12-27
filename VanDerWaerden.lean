@@ -36,7 +36,7 @@ there exists a finite bound beyond which a monochromatic arithmetic progression 
 Thus, our compactness argument allows us to deduce the existence of finite monochromatic structures
 over `{1, ..., N}` from the existence of infinite ones over `ℕ+` .
 
-## Main results
+## Main statements
 
 * `exists_bound_monochromatic_progression`: The **finitary van der Waerden theorem**: there exists
  `N` such that every `r`-coloring of `{1, ..., N}` contains a monochromatic arithmetic
