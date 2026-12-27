@@ -11,7 +11,7 @@ import Mathlib.Tactic
 public import Mathlib.Topology.Compactness.Compact
 
 /-!
-# Finitary Van der Waerden's theorem
+# Van der Waerden's theorem
 
 We prove the finitary version of Van der Waerden's theorem using a compactness argument on
 the infinitary version.
