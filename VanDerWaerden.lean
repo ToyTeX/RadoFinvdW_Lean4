@@ -121,11 +121,13 @@ lemma exists_limit_coloring {r : ℕ+}
 /-- The **finitary van der Waerden theorem**:  We assert the existence of a bound `N` such that
  any coloring of `{1, ..., N}` contains a monochromatic arithmetic progression of length `k`.
  We proceed by contradiction, assuming that no such bound exists.
- Then for every `N` there is a coloring of `{1, ..., N}` with no
- monochromatic arithmetic progression of length `k`. We then construct an infinite coloring of the
-positive integers that contradicts the infinitary Van der Waerden theorem. Therefore, our original
-assumption must be false and hence there exists a bound `N` as claimed. The theorem thus establishes
-the finitary Van der Waerden property for the given parameters `k` and `r` colors. -/
+ Then for every `N`, there is a coloring of `{1, ..., N}` with no
+ monochromatic arithmetic progression of length `k`.   A compactness
+argument (`exists_limit_coloring`) gives an `r`-coloring `x` of `ℕ+` that agrees with arbitrarily
+late members of this family on any given initial segment. Applying the infinitary theorem, 
+`x` has a monochromatic progression of length `k`, which is also monochromatic for
+one of the chosen finite colorings, a contradiction. -/
+
 theorem exists_bound_monochromatic_progression (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}),
   ∃ (a d : ℕ+)
