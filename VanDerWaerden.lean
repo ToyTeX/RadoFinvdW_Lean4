@@ -14,8 +14,8 @@ import Mathlib.Tactic
 /-!
 # Van der Waerden's theorem
 
-We prove the finitary version of Van der Waerden's theorem using a compactness argument on
-the infinitary version.
+For positive integers `k` and `r`, we prove two forms of van der Waerden's theorem about
+progressions `a, a + d, ..., a + (k - 1) * d` with `a` and `d` positive.
 
 **Van der Waerden's Theorem** guarantees the existence of monochromatic arithmetic progressions
 over any finite `r`-coloring of the integers.  The theorem has both *infinitary* and *finitary*
@@ -38,7 +38,7 @@ over `{1, ..., N}` from the existence of infinite ones over `ℕ+` .
 
 ## Main definitions
 
-* `IsMonochromatic`: all terms of a finite sequence receive the same color.
+* `IsMonochromatic`: all terms `x` of a finite sequence receive the same `coloring`.
 
 ## Main statements
 
@@ -49,7 +49,7 @@ over `{1, ..., N}` from the existence of infinite ones over `ℕ+` .
 coloring of `ℕ+` with `r` colors, there exist `a d : ℕ+` such that `a, a + d, ..., a + (k - 1) * d`
 all have the same color.
 
- ## Implementation notes
+## Implementation notes
 
 The first statement follows from `Combinatorics.exists_mono_homothetic_copy`, a consequence of the
 Hales–Jewett theorem. The second follows from the first by compactness.
@@ -66,17 +66,18 @@ Ramsey theory, arithmetic progression
 
 @[expose] public section
 
-/-- Predicate stating that a sequence is monochromatic under a given coloring.
-It asserts that all elements of the sequence are assigned the same color. An arithmetic progression
+/-- A finite sequence `x` is monochromatic for `coloring` if there is a single color that
+every term of `x` receives.  An arithmetic progression
 is a typical example of a sequence where this predicate is applied. -/
 def IsMonochromatic
 {α β : Type} {n : Nat}
 (x : Fin n → α) (coloring : α → β) : Prop :=
 ∃ (color : β), ∀ (i : Fin n), coloring (x i) = color
 
-/-- There exists a monochromatic arithmetic progression of length `k` under a given
-`r`-bounded coloring. This follows from `Combinatorics.exists_mono_homothetic_copy`,
- a consequence of theHales–Jewett theorem. -/
+/-- The **infinitary van der Waerden theorem**: for every coloring of `ℕ+` with `r` colors,
+there exist `a d : ℕ+` such that `a, a + d, ..., a + (k - 1) * d` all have the same color.
+This follows from `Combinatorics.exists_mono_homothetic_copy`,
+a consequence of the Hales–Jewett theorem. -/
 theorem exists_monochromatic_progression
 (k r : ℕ+) :
 /- An arithmetic progression is determined by its initial term `a` and
@@ -117,7 +118,7 @@ lemma exists_limit_coloring {r : ℕ+}
   exact ⟨N, hN, fun m hm ↦ (h m hm).symm⟩
 
 
-/-- We assert the existence of a bound `N` such that
+/-- The **finitary van der Waerden theorem**:  We assert the existence of a bound `N` such that
  any coloring of `{1, ..., N}` contains a monochromatic arithmetic progression of length `k`.
  We proceed by contradiction, assuming that no such bound exists.
  Then for every `N` there is a coloring of `{1, ..., N}` with no
@@ -130,7 +131,7 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
   ∃ (a d : ℕ+)
     (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
   IsMonochromatic (fun (j : Fin k) ↦
-    ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
+    ⟨⟨a  + (j : ℕ) * (d: ℕ), by positivity⟩, h_ad j⟩) coloring := by
 /-Otherwise, every `N` has a coloring with no monochromatic arithmetic progression of length `k`.-/
   by_contra h
   push Not at h
