@@ -114,39 +114,33 @@ every `M`, some `g N` with `N ≥ M` agrees with `x` up to `M`.  We will apply t
  monochromatic arithmetic progression of length `k`. We then construct an infinite coloring of the
 positive integers that contradicts the infinitary Van der Waerden theorem. Therefore, our original
 assumption must be false and hence there exists a bound `N` as claimed. The theorem thus establishes
-the finitary Van der Waerden property for the given parameters `k` and `r`. -/
+the finitary Van der Waerden property for the given parameters `k` and `r` colors. -/
 theorem exists_bound_monochromatic_progression (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}),
   ∃ (a d : ℕ+)
     (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
   IsMonochromatic (fun (j : Fin k) ↦
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
-/-Otherwise `N` has a bad coloring with no monochromatic arithmetic progression of length `k`.-/
+/-Otherwise, every `N` has a coloring with no monochromatic arithmetic progression of length `k`.-/
   by_contra h
   push Not at h
   choose bad hbad using h
+/-Extend to a coloring of `ℕ+`.-/
   let g : ℕ+ → ℕ+ → {m : ℕ+ // m ≤ r} := fun N n ↦
   if hn : n ≤ N then bad N ⟨n, hn⟩ else ⟨1, PNat.one_le r⟩
   obtain ⟨x, hx⟩ := exists_limit_coloring g
   obtain ⟨a, d, color, hmono⟩ := exists_monochromatic_progression k r x
-  /- This progression lies below the bound `M`, where `x` agrees `g N` for sufficiently large `N`. -/
+/-For every `M`, there exists `N ≥ M` such that `x` agrees with `g N` on the finite segment
+`{1, ..., M}`.-/
   let M : ℕ+ := ⟨a + (k : ℕ) * d, by positivity⟩
   obtain ⟨N, hMN, hagree⟩ := hx M
   have hle (j : Fin k) : (a : ℕ) + (j : ℕ) * d ≤ M :=
     Nat.add_le_add_left (Nat.mul_le_mul_right _ j.is_lt.le) _
   have hN (j : Fin k) : (a : ℕ) + (j : ℕ) * d ≤ N :=
     (hle j).trans ((PNat.coe_le_coe _ _).2 hMN)
-  let seq : Fin k → {n : ℕ+ // n ≤ N} := fun j ↦
-    ⟨⟨a + (j : ℕ) * d, by positivity⟩, hN j⟩
-  have hmono_bad : IsMonochromatic seq (bad N) := by
-    refine ⟨color, fun j ↦ ?_⟩
-    let p : ℕ+ := ⟨a + (j : ℕ) * d, by positivity⟩
-    have hpM : p ≤ M := hle j
-    have hpN : p ≤ N := (PNat.coe_le_coe p N).2 (hN j)
-    have hx : x p = g N p := hagree p hpM
-    have hg : g N p = bad N (seq j) := by
-      change (if hn : p ≤ N then bad N ⟨p, hn⟩ else ⟨1, PNat.one_le r⟩) =
-        bad N (seq j)
-      rw [dif_pos hpN]
-    exact (hg.symm.trans (hx.symm.trans (hmono j)))
-  exact hbad N a d hN hmono_bad
+  refine hbad N a d hN ⟨color, fun j ↦ ?_⟩
+  let p : ℕ+ := ⟨a + (j : ℕ) * d, by positivity⟩
+  have hpM : p ≤ M := hle j
+  have hpN : p ≤ N := hpM.trans hMN
+  have hg : g N p = bad N ⟨p, hpN⟩ := dif_pos hpN
+  exact hg.symm.trans ((hagree p hpM).symm.trans (hmono j))
