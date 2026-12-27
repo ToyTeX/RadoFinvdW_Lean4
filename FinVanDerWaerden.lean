@@ -20,10 +20,11 @@ of finite monochromatic structures from the existence of infinite ones.
 
 ## Main results
 
-* `exists_bound_monochromatic_progression`: The finitary Van der Waerden
-theorem guaranteeing a bound for monochromatic progressions.
-* `exists_monochromatic_progression`: The combinatorial result guaranteeing
-the existence of a monochromatic arithmetic progression under a bounded coloring.
+* `exists_bound_monochromatic_progression`: The **finitary van der Waerden theorem**: there exists
+ `N` such that every `r`-coloring of `{1, ..., N}` contains a monochromatic arithmetic
+ progression of length `k`.
+* `exists_monochromatic_progression`: The **infinitary van der Waerden theorem**: every `r`-coloring
+ of `ℕ+` contains a monochromatic arithmetic progression of length `k`.
 
 ## Tags
 
