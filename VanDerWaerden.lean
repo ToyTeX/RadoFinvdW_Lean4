@@ -25,7 +25,7 @@ arbitrarily length and  follows as the corollary `exists_mono_homothetic_copy` f
 Hales-Jewett theorem.  In the infinitary version, one considers the map `(ι → S) → M` sending `v`
 to `∑ i : ι, v i`, which sends a combinatorial line to a homothetic copy of `S`.
 Whenever a commutative monoid `M` is finitely colored and `S` is a finite
-subset, there exists a monochromatic homothetic copy of `S`. See the proof of 
+subset, there exists a monochromatic homothetic copy of `S`. See the proof of
 `Combinatorics.exists_mono_homothetic_copy` in `HalesJewett.lean` for details. Our
 `exists_monochromatic_progression` theorem is a specific instance of this result applied to
 arithmetic progressions.
@@ -84,35 +84,28 @@ refine (congrArg coloring (Subtype.ext ?_)).trans (hmono i (Finset.mem_range.2 i
 change b + 1 + (i : ℕ) * e = e * (i : ℕ) + b + 1
 ring
 
-
-/-! This section contains the compactness argument to deduce the finitary Van der Waerden theorem
-from the infinitary version.  The compactness argument is an essential ingredient
- that allows us to pass from infinite colorings to finite ones. We will use this argument to deduce
- the finitary Van der Waerden theorem. -/
-section
-
-local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
-
-local instance : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
-
-/-- If `x` is a cluster point of a sequence of colorings `gp`, then for every `M` there is `N ≥ M`
- such that `gp N` agrees with `x` on all positive integers up to `M`.
- This is a key step in the compactness argument. -/
-lemma mapClusterPt_in_seq_space {r : ℕ+}
-    (gp : ℕ+ → (ℕ+ → {m : ℕ+ // m ≤ r}))
-    {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
-    (map : MapClusterPt x (Filter.atTop : Filter ℕ+) gp) :
-    ∀ M : ℕ+, ∃ N ≥ M, ∀ m : ℕ+, m ≤ M → x m = gp N m := by
-  intro M
+/-- Compactness: for any sequence of `r`-colorings `g`, there is a coloring `x` such that for
+every `M`, some `g N` with `N ≥ M` agrees with `x` up to `M`.  We will apply this lemma to deduce the finitary Van der Waerden theorem. -/
+ lemma exists_limit_coloring {r : ℕ+}
+    (g : ℕ+ → ℕ+ → {m : ℕ+ // m ≤ r}) :
+    ∃ x : ℕ+ → {m : ℕ+ // m ≤ r},
+      ∀ M : ℕ+, ∃ N ≥ M, ∀ m : ℕ+, m ≤ M → x m = g N m := by
+  letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
+  haveI : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
+  haveI : Finite {m : ℕ+ // m ≤ r} := (Set.finite_Iic r).to_subtype
+  /- By Tychonoff's theorem, the space of colorings is compact, so `g` has a cluster point. -/
+  obtain ⟨x, -, hx⟩ :=
+    (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
+      (f := Filter.atTop) (u := g) (by simp)
+  refine ⟨x, fun M ↦ ?_⟩
   have hU : ∀ᶠ y in nhds x, ∀ m ∈ Set.Iic M, y m = x m := by
     rw [Filter.eventually_all_finite (Set.finite_Iic M)]
     intro m _
     exact (continuous_apply m).continuousAt.preimage_mem_nhds
       ((isOpen_discrete {x m}).mem_nhds rfl)
-  obtain ⟨N, hN, h⟩ := Filter.frequently_atTop.1 (map.frequently hU) M
-  exact ⟨N, hN, fun m hm => (h m hm).symm⟩
+  obtain ⟨N, hN, h⟩ := Filter.frequently_atTop.1 (hx.frequently hU) M
+  exact ⟨N, hN, fun m hm ↦ (h m hm).symm⟩
 
-end
 
 /-- We assert the existence of a bound `N` such that
  any coloring of `{1, ..., N}` contains a monochromatic arithmetic progression of length `k`.
@@ -128,80 +121,32 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
     (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
   IsMonochromatic (fun (j : Fin k) ↦
     ⟨⟨a  + (j : ℕ) * (d: ℕ), by aesop⟩, h_ad j⟩) coloring := by
+/-Otherwise `N` has a bad coloring with no monochromatic arithmetic progression of length `k`.-/
   by_contra h
   push Not at h
-  have inf_vdW := exists_monochromatic_progression
-  have neg_inf_vdW : ∃ (k r : ℕ+), ∃ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∀ (a d : ℕ+),
-   Not (IsMonochromatic (fun (i : Fin k) ↦
-   ⟨a + (i : ℕ) * d, by positivity⟩) coloring) := by
-    let chooser := fun N ↦ Classical.choose (h N)
-    have chooser_property : ∀ (N : ℕ+), Not (∃ (a d : ℕ+)
-        (h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ)),
-        IsMonochromatic (fun (j : Fin k) ↦
-          ⟨⟨a + (j : ℕ) * (d : ℕ), by aesop⟩, h_ad j⟩) (chooser N)) := by
-      intro N ⟨a, d, h_ad, hmono⟩
-      exact Classical.choose_spec (h N) a d h_ad hmono
-    have g : ∀ (N : ℕ+), ∃ gn : ℕ+ → {m : ℕ+ // m ≤ r},
-        ∀ (i : {n : ℕ+ // n ≤ N}), gn i = (chooser N) i := by
-      intro N
-      refine ⟨fun n => if hn : n ≤ N then chooser N ⟨n, hn⟩ else ⟨1, PNat.one_le r⟩,
-        fun i => ?_⟩
-      exact dif_pos i.2
-    let gChooser := fun N ↦ Classical.choose (g N)
-    have gn_property : ∀ (N) (i : {n : ℕ+ // n ≤ N}), gChooser N
-     i = (chooser N) i := by
-      intro N i
-      exact Classical.choose_spec (g N) i
-    letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
-    haveI : Finite {m : ℕ+ // m ≤ r} := by
-      apply Finite.of_injective
-        (fun m : {m : ℕ+ // m ≤ r} =>
-          (⟨(m.1 : ℕ), Nat.lt_succ_of_le m.2⟩ : Fin ((r : ℕ) + 1)))
-      intro a b h
-      apply Subtype.ext
-      apply Subtype.ext
-      exact congrArg Fin.val h
-    obtain ⟨coloring, -, map⟩ :=
-      (isCompact_univ : IsCompact (Set.univ : Set (ℕ+ → {m : ℕ+ // m ≤ r}))).exists_mapClusterPt
-        (f := Filter.atTop) (u := gChooser) (by simp)
-/- We now proceed to extract a cluster point of the sequence `gChooser` using the compactness of
-the space of colorings.  An application of Tychonoff's theorem guarantees the existence of
-such a cluster point.-/
-    have lemma_convergence :=
-    mapClusterPt_in_seq_space (gp := gChooser) (x := coloring) (map := map)
-    refine ⟨k, r, coloring, ?_⟩
-    intro a d
-    unfold IsMonochromatic
-    push Not
-    intro color
-    let n0 : ℕ+ := ⟨a + (Fin.last k : ℕ) * d, by positivity⟩
-    specialize lemma_convergence n0
-    obtain ⟨N, N_prop1, Nprop2⟩ := lemma_convergence
-    unfold IsMonochromatic at chooser_property
-    push Not at chooser_property
-    have h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ) := by
-      intro j
-/-We need to show that (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ N.  This follows from the fact that n0 is
-chosen to be larger than any such sum for j < k, and N ≥ n0.-/
-      have h_le : (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (n0 : ℕ) := by
-        refine Nat.add_le_add_left (Nat.mul_le_mul_right _ ?_) _
-        rw [Fin.val_last]
-        exact j.is_lt.le
-      exact h_le.trans ((PNat.coe_le_coe _ _).2 N_prop1)
-    specialize chooser_property N a d h_ad color
-    obtain ⟨i, hmon⟩ := chooser_property
-    use i
-    let p : ℕ+ := ⟨(a : ℕ) + (i : ℕ) * (d : ℕ), by positivity⟩
-    have hp : p ≤ n0 := by
-      refine (PNat.coe_le_coe _ _).1 (Nat.add_le_add_left (Nat.mul_le_mul_right _ ?_) _)
-      rw [Fin.val_last]
-      exact i.is_lt.le
-/- We want to show that `coloring p = gChooser N p = chooser N p` agree on the value at p.
-This follows from the definition of gChooser and the fact that p ≤ n0 ≤ N.-/
-    have heq : coloring p = chooser N ⟨p, h_ad i⟩ :=
-      (Nprop2 p hp).trans (gn_property N ⟨p, h_ad i⟩)
-    intro hcol
-    exact hmon (heq.symm.trans hcol)
-  rcases neg_inf_vdW with ⟨k0, r0, coloring0, hnoMono⟩
-  rcases inf_vdW k0 r0 coloring0 with ⟨a0, d0, hmono⟩
-  exact hnoMono a0 d0 hmono
+  choose bad hbad using h
+  let g : ℕ+ → ℕ+ → {m : ℕ+ // m ≤ r} := fun N n ↦
+  if hn : n ≤ N then bad N ⟨n, hn⟩ else ⟨1, PNat.one_le r⟩
+  obtain ⟨x, hx⟩ := exists_limit_coloring g
+  obtain ⟨a, d, color, hmono⟩ := exists_monochromatic_progression k r x
+  /- This progression lies below the bound `M`, where `x` agrees `g N` for sufficiently large `N`. -/
+  let M : ℕ+ := ⟨a + (k : ℕ) * d, by positivity⟩
+  obtain ⟨N, hMN, hagree⟩ := hx M
+  have hle (j : Fin k) : (a : ℕ) + (j : ℕ) * d ≤ M :=
+    Nat.add_le_add_left (Nat.mul_le_mul_right _ j.is_lt.le) _
+  have hN (j : Fin k) : (a : ℕ) + (j : ℕ) * d ≤ N :=
+    (hle j).trans ((PNat.coe_le_coe _ _).2 hMN)
+  let seq : Fin k → {n : ℕ+ // n ≤ N} := fun j ↦
+    ⟨⟨a + (j : ℕ) * d, by positivity⟩, hN j⟩
+  have hmono_bad : IsMonochromatic seq (bad N) := by
+    refine ⟨color, fun j ↦ ?_⟩
+    let p : ℕ+ := ⟨a + (j : ℕ) * d, by positivity⟩
+    have hpM : p ≤ M := hle j
+    have hpN : p ≤ N := (PNat.coe_le_coe p N).2 (hN j)
+    have hx : x p = g N p := hagree p hpM
+    have hg : g N p = bad N (seq j) := by
+      change (if hn : p ≤ N then bad N ⟨p, hn⟩ else ⟨1, PNat.one_le r⟩) =
+        bad N (seq j)
+      rw [dif_pos hpN]
+    exact (hg.symm.trans (hx.symm.trans (hmono j)))
+  exact hbad N a d hN hmono_bad
