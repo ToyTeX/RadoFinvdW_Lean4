@@ -5,10 +5,10 @@ Authors: Stephanie Atherton . . .
 -/
 module
 
-import Mathlib.Combinatorics.HalesJewett
-import Mathlib.Data.PNat.Interval
+public import Mathlib.Combinatorics.HalesJewett
+public import Mathlib.Data.PNat.Interval
 import Mathlib.Tactic
-import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Compactness.Compact
 
 /-!
 # Finitary Van der Waerden's theorem
@@ -33,6 +33,7 @@ Ramsey theory, arithmetic progression
 
 * {url}`https://arxiv.org/abs/2603.25922`
 -/
+@[expose] public section
 
 /-- Predicate stating that a sequence is monochromatic under a given coloring.
 It asserts that all elements of the sequence are assigned the same color. An arithmetic progression
