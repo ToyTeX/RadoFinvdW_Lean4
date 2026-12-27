@@ -1,6 +1,6 @@
 # Formalization of Van der Waerden's Theorem 
 
- *We resolve the remaining Mathlib TODO of formalizing the finitary Van der Waerden's theorem by a compactness argument* 
+ *(We resolve the remaining Mathlib TODO of formalizing the finitary Van der Waerden's theorem by a compactness argument.)* 
 
 We prove the finitary version of Van der Waerden's theorem using a compactness argument on
 the infinitary version.
