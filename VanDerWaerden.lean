@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Stephanie Atherton. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Stephanie Atherton . . .
+Authors: Stephanie Atherton
 -/
 module
 
@@ -36,13 +36,23 @@ there exists a finite bound beyond which a monochromatic arithmetic progression 
 Thus, our compactness argument allows us to deduce the existence of finite monochromatic structures
 over `{1, ..., N}` from the existence of infinite ones over `ℕ+` .
 
+## Main definitions
+
+* `IsMonochromatic`: all terms of a finite sequence receive the same color.
+
 ## Main statements
 
 * `exists_bound_monochromatic_progression`: The **finitary van der Waerden theorem**: there exists
- `N` such that every `r`-coloring of `{1, ..., N}` contains a monochromatic arithmetic
- progression of length `k`.
-* `exists_monochromatic_progression`: The **infinitary van der Waerden theorem**: every `r`-coloring
- of `ℕ+` contains a monochromatic arithmetic progression of length `k`.
+ `N`, depending only on `k` and `r`, such that every coloring of `{1, ..., N}` with `r`
+ colors contains a monochromatic arithmetic progression of length `k`.
+* `exists_monochromatic_progression`: The **infinitary van der Waerden theorem**:  for every
+coloring of `ℕ+` with `r` colors, there exist `a d : ℕ+` such that `a, a + d, ..., a + (k - 1) * d`
+all have the same color.
+
+ ## Implementation notes
+
+The first statement follows from `Combinatorics.exists_mono_homothetic_copy`, a consequence of the
+Hales–Jewett theorem. The second follows from the first by compactness.
 
 ## Tags
 
@@ -84,9 +94,9 @@ refine (congrArg coloring (Subtype.ext ?_)).trans (hmono i (Finset.mem_range.2 i
 change b + 1 + (i : ℕ) * e = e * (i : ℕ) + b + 1
 ring
 
-/-- Compactness: for any sequence of `r`-colorings `g`, there is a coloring `x` such that for
-every `M`, some `g N` with `N ≥ M` agrees with `x` up to `M`.  We will apply this lemma to deduce the finitary Van der Waerden theorem. -/
- lemma exists_limit_coloring {r : ℕ+}
+/-- For any sequence `g` of `r`-colorings of `ℕ+`, there is an `r`-coloring `x` such that for
+every `M`, some `g N` with `N ≥ M` agrees with `x` on `{1, ..., M}`. -/
+lemma exists_limit_coloring {r : ℕ+}
     (g : ℕ+ → ℕ+ → {m : ℕ+ // m ≤ r}) :
     ∃ x : ℕ+ → {m : ℕ+ // m ≤ r},
       ∀ M : ℕ+, ∃ N ≥ M, ∀ m : ℕ+, m ≤ M → x m = g N m := by
