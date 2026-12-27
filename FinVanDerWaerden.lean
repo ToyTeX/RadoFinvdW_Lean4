@@ -49,7 +49,8 @@ Ramsey theory, arithmetic progression
 
 ### References
 
-* {url}`https://arxiv.org/abs/2603.25922`
+* [V. Bergelson, F. K. Richter, *Van der Waerden's theorem on arithmetic progressions*]
+  [BergelsonRichter2026]
 -/
 
 @[expose] public section
