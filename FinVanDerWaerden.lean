@@ -33,6 +33,7 @@ Ramsey theory, arithmetic progression
 
 * {url}`https://arxiv.org/abs/2603.25922`
 -/
+
 @[expose] public section
 
 /-- Predicate stating that a sequence is monochromatic under a given coloring.
