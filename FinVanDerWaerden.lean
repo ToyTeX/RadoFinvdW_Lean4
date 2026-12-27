@@ -3,14 +3,14 @@ Copyright (c) 2026 Stephanie Atherton. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stephanie Atherton . . .
 -/
- module
+module
 
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.PNat.Interval
 import Mathlib.Tactic
 import Mathlib.Topology.Compactness.Compact
 
- /-!
+/-!
 # The Finitary Van der Waerden's theorem
 
 We prove the finitary version of Van der Waerden's theorem using a compactness argument
@@ -32,15 +32,23 @@ Ramsey theory, arithmetic progression
 * {url}`https://arxiv.org/abs/2603.25922`
 -/
 
--- The infinitistic van der Waerden theorem
+/-- Predicate stating that a sequence is monochromatic under a given coloring.
+It asserts that all elements of the sequence are assigned the same color. An arithmetic progression
+is a typical example of a sequence where this predicate is applied. -/
 def IsMonochromatic
 {α β : Type} {n : Nat}
 (x : Fin n → α) (coloring : α → β) : Prop :=
 ∃ (color : β), ∀ (i : Fin n), coloring (x i) = color
 
+/-- Predicate stating that there exists a monochromatic arithmetic progression of length `k`
+under a given `r`-bounded coloring. -/
 theorem exists_monochromatic_progression
 (k r : ℕ+) :
 ∀ (coloring : ℕ+ → {m : ℕ+ // m ≤ r}), ∃ (a d : ℕ+),
+/- The coloring is given, now we apply the combinatorial result to find a
+monochromatic progression. An arithmetic progression is determined by its initial term `a` and
+common difference `d`. We verify that this progression is indeed monochromatic
+under the given coloring. -/
 IsMonochromatic (fun (i : Fin k) ↦
  ⟨a + (i : ℕ) * d, by positivity⟩) coloring  :=
 by
@@ -54,19 +62,20 @@ change b + 1 + (i : ℕ) * e = e * (i : ℕ) + b + 1
 ring
 
 
-/- The infinitistic van der Waerden theorem implies the finitistic version.  We  prove this by
-contrdiction and a compactness argument using the language of filters -/
---TO DO: USE COMPACTNESS TO PROVE FINITE VERSION FROM INFINITE VERSION
-
-
+/-! This section contains the compactness argument to deduce the finitary Van der Waerden theorem
+from the infinitary version.  The compactness argument is an essential ingredient
+ that allows us to pass from infinite colorings to finite ones. We will use this argument to deduce
+ the finitary Van der Waerden theorem. -/
 section
 
 local instance : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
 
 local instance : DiscreteTopology {m : ℕ+ // m ≤ r} := ⟨rfl⟩
 
--- Lemma for convergence.
--- Since x is a cluster point, gp N lands in that neighbourhood for arbitrarily large N.
+/-- If `x` is a cluster point of a
+sequence of colorings `gp`, then for every `M` there is `N ≥ M` such that `gp N` agrees with `x`
+ on all positive integers up to `M`. We will apply this lemma to extract a convergent
+ subsequence of colorings.  This is a key step in the compactness argument. -/
 lemma mapClusterPt_in_seq_space {r : ℕ+}
     (gp : ℕ+ → (ℕ+ → {m : ℕ+ // m ≤ r}))
     {x : (ℕ+ → {m : ℕ+ // m ≤ r})}
@@ -83,7 +92,14 @@ lemma mapClusterPt_in_seq_space {r : ℕ+}
 
 end
 
-/-- Finitistic VDW  with updated color function -/
+/-- We assert the existence of a bound `N` such that
+ any coloring of `{1, ..., N}` contains a monochromatic arithmetic progression of length `k`.
+ We proceed by contradiction, assuming that no such bound exists.
+ Then for every `N` there is a coloring of `{1, ..., N}` with no
+ monochromatic arithmetic progression of length `k`. We then construct an infinite coloring of the
+positive integers that contradicts the infinitary Van der Waerden theorem. Therefore, our original
+assumption must be false and hence there exists a bound `N` as claimed. The theorem thus establishes
+the finitary Van der Waerden property for the given parameters `k` and `r`. -/
 theorem exists_bound_monochromatic_progression (k r : ℕ+) :
 ∃ (N : ℕ+), ∀ (coloring : {n : ℕ+ // n ≤ N} → {m : ℕ+ // m ≤ r}),
   ∃ (a d : ℕ+)
@@ -114,8 +130,9 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
      i = (chooser N) i := by
       intro N i
       exact Classical.choose_spec (g N) i
--- The space of colorings is compact (true by Tychonoff's theorem).
--- We now use the compactness of the space of colorings to extract a cluster point of the sequence gChooser.
+/- We now proceed to extract a cluster point of the sequence `gChooser` using the compactness of
+the space of colorings.  An application of Tychonoff's theorem guarantees the existence of
+such a cluster point.-/
     letI : TopologicalSpace {m : ℕ+ // m ≤ r} := ⊥
     haveI : Finite {m : ℕ+ // m ≤ r} := by
       apply Finite.of_injective
@@ -142,7 +159,8 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
     push Not at chooser_property
     have h_ad : ∀ (j : Fin k), (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (N : ℕ) := by
       intro j
-      -- We need to show that (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ N
+/-We need to show that (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ N.  This follows from the fact that n0 is
+chosen to be larger than any such sum for j < k, and N ≥ n0.-/
       have h_le : (a : ℕ) + (j : ℕ) * (d : ℕ) ≤ (n0 : ℕ) := by
         refine Nat.add_le_add_left (Nat.mul_le_mul_right _ ?_) _
         rw [Fin.val_last]
@@ -156,7 +174,8 @@ theorem exists_bound_monochromatic_progression (k r : ℕ+) :
       refine (PNat.coe_le_coe _ _).1 (Nat.add_le_add_left (Nat.mul_le_mul_right _ ?_) _)
       rw [Fin.val_last]
       exact i.is_lt.le
-    -- g(p) = g_N(p) = f_N(p)
+/- We want to show that g(p) = g_N(p) = f_N(p) agree on the value at p.
+This follows from the definition of gChooser and the fact that p ≤ n0 ≤ N.-/
     have heq : coloring p = chooser N ⟨p, h_ad i⟩ :=
       (Nprop2 p hp).trans (gn_property N ⟨p, h_ad i⟩)
     intro hcol
