@@ -45,11 +45,9 @@ def IsMonochromatic
 (x : Fin n → α) (coloring : α → β) : Prop :=
 ∃ (color : β), ∀ (i : Fin n), coloring (x i) = color
 
-/-- There exists a monochromatic arithmetic progression of length `k`
-under a given `r`-bounded coloring. We apply this combinatorial result to find a
-monochromatic progression. An arithmetic progression is determined by its initial term `a` and
-common difference `d`. We verify that this progression is indeed monochromatic
-under the given coloring. -/
+/-- There exists a monochromatic arithmetic progression of length `k` under a given
+`r`-bounded coloring. This follows from `Combinatorics.exists_mono_homothetic_copy`,
+ a consequence of theHales–Jewett theorem. -/
 theorem exists_monochromatic_progression
 (k r : ℕ+) :
 /- An arithmetic progression is determined by its initial term `a` and
